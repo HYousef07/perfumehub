@@ -9,7 +9,7 @@ A full-stack perfume e-commerce site built with Django: browse and search fragra
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Status](https://img.shields.io/badge/status-in%20progress-yellow)
 
-> Built by a team of two, Sep 2026 – present. Planned in sprints on Jira using Agile, with every feature on its own branch and merged through pull requests.
+> Built by a team of two, Sep 2026 – present. Planned on a Jira Kanban board, with every feature on its own branch and merged through a pull request.
 
 <!-- Add screenshots here: product list, product page, cart, checkout -->
 
@@ -23,8 +23,19 @@ A full-stack perfume e-commerce site built with Django: browse and search fragra
 - ⭐ **Reviews:** logged-in users can rate a perfume, and edit or delete their review (one per user per perfume)
 - 🛒 **Cart:** add, update and remove items, with the cart shown on every page
 - 💳 **Checkout:** billing and shipping details, Stripe payment (test mode), and success and failure handling
-- 📦 **Orders:** each order gets a unique order number, payment status and confirmation page
+- 📦 **Orders:** each order gets a unique order number, payment status and confirmation page, plus an order history page
 - 🛠️ **Admin:** manage perfumes, brands, categories, orders and reviews
+
+## 🗂️ How we worked
+
+We ran the project like a small Agile team:
+
+- **Jira Kanban board:** the project is split into **14 epics and 52 tasks**. 38 tasks and 9 epics are done so far
+- **Split ownership:** each epic has one owner. Hady owned **User Authentication & Profiles, Shopping Cart, Checkout & Stripe Payments and Perfume Reviews**. Ahmed owned **Project Setup, Perfume Catalogue, Search, Orders and Order History**
+- **One branch per ticket:** every branch is named after its Jira ticket, e.g. `KAN-28-handle-successful-and-failed-payments`
+- **Pull requests for everything:** each feature was merged into `main` through a PR, so every change was reviewed before it landed
+
+<!-- Jira board screenshot goes here: edit this file on GitHub and drag the image onto this line -->
 
 ## 🏗️ How it's organised
 
@@ -76,11 +87,15 @@ Open http://127.0.0.1:8000. Add some perfumes through `/admin`, then pay with St
 
 ## 🗺️ Roadmap
 
+Still to do on the Jira board:
+
+- [ ] Vouchers & discounts
+- [ ] Groups & permissions
+- [ ] Email notifications
+- [ ] Automated tests
 - [ ] Deploy it online
-- [ ] Order history page
-- [ ] Wishlist
-- [ ] More tests
 
 ## 👥 Team
 
-Hady Yousef + Ahmed Hassan. *https://github.com/AhmedTMHassan*
+- **Hady Yousef** · [@HYousef07](https://github.com/HYousef07)
+- **Ahmed Hassan** · [@AhmedTMHassan](https://github.com/AhmedTMHassan)
