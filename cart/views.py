@@ -1,8 +1,13 @@
 
+from decimal import Decimal
+
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.utils import timezone
+
 from .models import Cart, CartItem
 from perfumes.models import Perfume
+from vouchers.models import Voucher
 
 
 def _cart_id(request):
@@ -35,7 +40,7 @@ def add_cart(request, perfume_id):
 
 def cart_detail(request):
     cart_items = []
-    total = 0
+    subtotal = Decimal('0.00')
 
     try:
         cart = Cart.objects.get(
@@ -45,20 +50,48 @@ def cart_detail(request):
         cart_items = CartItem.objects.filter(
             cart=cart,
             active=True
-        )
+        ).select_related('perfume')
 
         for cart_item in cart_items:
-            total += cart_item.sub_total()
+            subtotal += cart_item.sub_total()
 
     except Cart.DoesNotExist:
         pass
+
+    selected_voucher = None
+    discount = Decimal('0.00')
+    total = subtotal
+
+    voucher_id = request.session.get('voucher_id')
+
+    if voucher_id:
+        try:
+            selected_voucher = Voucher.objects.get(
+                id=voucher_id,
+                active=True,
+                valid_from__lte=timezone.now(),
+                valid_to__gte=timezone.now()
+            )
+
+            discount = (
+                subtotal * selected_voucher.discount_amount
+                / Decimal('100')
+            ).quantize(Decimal('0.01'))
+
+            total = subtotal - discount
+
+        except Voucher.DoesNotExist:
+            request.session.pop('voucher_id', None)
 
     return render(
         request,
         'cart/cart.html',
         {
             'cart_items': cart_items,
+            'subtotal': subtotal,
+            'discount': discount,
             'total': total,
+            'selected_voucher': selected_voucher,
         }
     )
 

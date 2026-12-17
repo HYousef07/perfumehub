@@ -181,9 +181,27 @@ Checkout - Scently
                 </tbody>
             </table>
 
-            <h4 class="text-end">
-                Total: €{{ total|floatformat:2 }}
-            </h4>
+
+            <div class="text-end">
+
+                <p>
+                    Subtotal: €{{ subtotal|floatformat:2 }}
+                </p>
+
+                {% if selected_voucher %}
+                <p class="text-success">
+                    Voucher {{ selected_voucher.code }}
+                    ({{ selected_voucher.discount_amount }}%):
+                    -€{{ discount|floatformat:2 }}
+                </p>
+                {% endif %}
+
+                <h4>
+                    Total: €{{ total|floatformat:2 }}
+                </h4>
+
+            </div>
+
 
         </div>
 
