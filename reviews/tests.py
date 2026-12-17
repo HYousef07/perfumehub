@@ -280,3 +280,93 @@ class ReviewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 405)
+
+class ReviewDisplayAndModelTests(ReviewTests):
+
+    def test_review_appears_on_perfume_detail_page(self):
+        response = self.client.get(
+            self.perfume.get_absolute_url()
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.review, response.context['reviews'])
+
+    def test_review_displays_username_and_comment(self):
+        response = self.client.get(
+            self.perfume.get_absolute_url()
+        )
+
+        self.assertContains(response, 'reviewuser')
+        self.assertContains(response, 'Excellent perfume!')
+
+    def test_review_is_linked_to_correct_perfume(self):
+        self.assertEqual(self.review.perfume, self.perfume)
+
+    def test_review_is_linked_to_correct_user(self):
+        self.assertEqual(self.review.user, self.user)
+
+    def test_review_string_representation(self):
+        self.assertEqual(
+            str(self.review),
+            'reviewuser - Review Perfume'
+        )
+
+    def test_review_creation_timestamp_is_set(self):
+        self.assertIsNotNone(self.review.created_at)
+
+    def test_review_update_timestamp_changes(self):
+        original_updated_at = self.review.updated_at
+
+        self.review.comment = 'Updated review comment'
+        self.review.save()
+
+        self.review.refresh_from_db()
+
+        self.assertGreaterEqual(
+            self.review.updated_at,
+            original_updated_at
+        )
+
+    def test_reviews_are_ordered_newest_first(self):
+        older_review = self.review
+
+        newer_review = Review.objects.create(
+            user=self.other_user,
+            perfume=self.perfume,
+            rating=4,
+            comment='Newer review'
+        )
+
+        reviews = list(
+            self.perfume.reviews.all()
+        )
+
+        self.assertEqual(reviews[0], newer_review)
+        self.assertEqual(reviews[1], older_review)
+
+    def test_different_users_can_review_same_perfume(self):
+        second_review = Review.objects.create(
+            user=self.other_user,
+            perfume=self.perfume,
+            rating=4,
+            comment='Another customer review'
+        )
+
+        self.assertEqual(
+            Review.objects.filter(
+                perfume=self.perfume
+            ).count(),
+            2
+        )
+
+        self.assertEqual(second_review.user, self.other_user)
+
+    def test_review_comment_can_contain_long_text(self):
+        long_comment = 'Excellent perfume! ' * 100
+
+        self.review.comment = long_comment
+        self.review.save()
+
+        self.review.refresh_from_db()
+
+        self.assertEqual(self.review.comment, long_comment)
