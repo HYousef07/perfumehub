@@ -225,3 +225,123 @@ class CatalogueViewsTest(TestCase):
             content=image_io.getvalue(),
             content_type='image/jpeg'
         )
+        
+class SearchAndDiscoveryTesting(CatalogueViewsTest):
+
+    def test_search_is_case_insensitive(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'SAUVAGE'}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_search_trims_whitespace(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': '  Sauvage  '}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_search_with_no_results(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'NonexistentPerfume'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context['perfumes']), 0)
+
+    def test_multiple_brands_filter(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'brand': [self.brand.id, self.other_brand.id]}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertContains(response, 'Chanel No 5')
+
+    def test_multiple_categories_filter(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'category': [self.men.id, self.women.id]}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertContains(response, 'Chanel No 5')
+
+    def test_search_and_brand_filter_combined(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'fragrance', 'brand': self.brand.id}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_price_range_includes_boundaries(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'min_price': '85', 'max_price': '85'}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_invalid_price_input_resets_to_default(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'min_price': 'invalid', 'max_price': '100'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['min_price'], '0')
+        self.assertEqual(response.context['max_price'], '500')
+
+    def test_negative_price_resets_to_default(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'min_price': '-10', 'max_price': '100'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Sauvage')
+        self.assertContains(response, 'Chanel No 5')
+
+    def test_invalid_page_number_returns_first_page(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'page': 'invalid'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].number, 1)
+
+    def test_search_pagination_only_contains_matching_products(self):
+        for i in range(7):
+            perfume = Perfume.objects.create(
+                name=f'Sauvage Edition {i}',
+                brand=self.brand,
+                description='Fresh fragrance',
+                price=Decimal('50.00'),
+                size_ml=50,
+                image=self.create_test_image()
+            )
+            perfume.category.add(self.men)
+
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'Sauvage', 'page': 2}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['page_obj'].number, 2)
+        self.assertTrue(
+            all(
+                'Sauvage' in perfume.name
+                for perfume in response.context['perfumes']
+            )
+        )
