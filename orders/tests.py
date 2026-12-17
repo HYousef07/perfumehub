@@ -1,13 +1,17 @@
+from django.test import TestCase
+from django.core import mail
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
-from decimal import Decimal
 
-from django.test import TestCase
-from django.contrib.auth import get_user_model
-from django.core import mail
-from django.urls import reverse
-
+from cart.models import Cart, CartItem
+from perfumes.models import Perfume, Brand, Category
 from orders.models import Order, OrderItem
+from vouchers.models import Voucher
 
 
 class OrderConfirmationEmailTest(TestCase):
@@ -116,3 +120,164 @@ class OrderConfirmationEmailTest(TestCase):
         )
 
         self.assertEqual(len(mail.outbox), 0)
+
+class CheckoutTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='checkoutuser',
+            email='checkout@test.com',
+            password='testpassword123'
+        )
+
+        self.brand = Brand.objects.create(name='Test Brand')
+        self.category = Category.objects.create(name='Test Category')
+
+        self.perfume = Perfume.objects.create(
+            name='Test Perfume',
+            brand=self.brand,
+            description='Test perfume for checkout',
+            price=Decimal('50.00'),
+            size_ml=100
+        )
+
+        self.perfume.category.add(self.category)
+
+        self.client.force_login(self.user)
+
+        session = self.client.session
+        cart_id = session.session_key
+
+        self.cart = Cart.objects.create(
+            cart_id=cart_id
+        )
+
+        self.cart_item = CartItem.objects.create(
+            cart=self.cart,
+            perfume=self.perfume,
+            quantity=2,
+            active=True
+        )
+
+    def test_checkout_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse('orders:checkout'))
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_checkout_redirects_when_cart_missing(self):
+        Cart.objects.all().delete()
+
+        response = self.client.get(reverse('orders:checkout'))
+
+        self.assertRedirects(
+            response,
+            reverse('cart:cart_detail'),
+            fetch_redirect_response=False
+        )
+
+    def test_checkout_redirects_when_cart_empty(self):
+        CartItem.objects.filter(cart=self.cart).delete()
+
+        response = self.client.get(reverse('orders:checkout'))
+
+        self.assertRedirects(
+            response,
+            reverse('cart:cart_detail'),
+            fetch_redirect_response=False
+        )
+
+    def test_checkout_page_displays_cart_and_total(self):
+        response = self.client.get(reverse('orders:checkout'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'orders/checkout.html')
+        self.assertEqual(response.context['total'], Decimal('100.00'))
+        self.assertEqual(len(response.context['cart_items']), 1)
+
+    @patch('orders.views.stripe.checkout.Session.create')
+    def test_valid_checkout_creates_order_and_order_items(
+        self,
+        mock_stripe
+    ):
+        mock_stripe.return_value = SimpleNamespace(
+            id='cs_test_checkout',
+            url='https://stripe.test/checkout'
+        )
+
+        response = self.client.post(
+            reverse('orders:checkout'),
+            {
+                'first_name': 'Test',
+                'last_name': 'Customer',
+                'email': 'checkout@test.com',
+                'phone': '123456789',
+                'billing_address': '1 Test Street',
+                'billing_city': 'Dublin',
+                'billing_postcode': 'D01TEST',
+                'billing_country': 'Ireland',
+                'shipping_address': '1 Test Street',
+                'shipping_city': 'Dublin',
+                'shipping_postcode': 'D01TEST',
+                'shipping_country': 'Ireland',
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, 'https://stripe.test/checkout')
+
+        order = Order.objects.get(customer=self.user)
+
+        self.assertEqual(order.total, Decimal('100.00'))
+        self.assertEqual(order.payment_status, 'pending')
+        self.assertEqual(order.stripe_session_id, 'cs_test_checkout')
+
+        self.assertEqual(order.items.count(), 1)
+
+        order_item = order.items.first()
+
+        self.assertEqual(order_item.perfume_name, 'Test Perfume')
+        self.assertEqual(order_item.quantity, 2)
+        self.assertEqual(order_item.price, Decimal('50.00'))
+
+    @patch('orders.views.stripe.checkout.Session.create')
+    def test_checkout_creates_stripe_session_with_correct_items(
+        self,
+        mock_stripe
+    ):
+        mock_stripe.return_value = SimpleNamespace(
+            id='cs_test_items',
+            url='https://stripe.test/checkout'
+        )
+
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'first_name': 'Test',
+                'last_name': 'Customer',
+                'email': 'checkout@test.com',
+                'phone': '123456789',
+                'billing_address': '1 Test Street',
+                'billing_city': 'Dublin',
+                'billing_postcode': 'D01TEST',
+                'billing_country': 'Ireland',
+                'shipping_address': '1 Test Street',
+                'shipping_city': 'Dublin',
+                'shipping_postcode': 'D01TEST',
+                'shipping_country': 'Ireland',
+            }
+        )
+
+        stripe_args = mock_stripe.call_args.kwargs
+
+        self.assertEqual(stripe_args['mode'], 'payment')
+        self.assertEqual(stripe_args['line_items'][0]['quantity'], 2)
+        self.assertEqual(
+            stripe_args['line_items'][0]['price_data']['unit_amount'],
+            5000
+        )
+        self.assertEqual(
+            stripe_args['line_items'][0]['price_data']['currency'],
+            'eur'
+        )
