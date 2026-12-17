@@ -1,3 +1,227 @@
-from django.test import TestCase
+from decimal import Decimal
+from io import BytesIO
+from PIL import Image
+from django.core.files.uploadedfile import SimpleUploadedFile
 
-# Create your tests here.
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import Brand, Category, Perfume
+
+
+class BrandModelTest(TestCase):
+
+    def test_brand_creation(self):
+        brand = Brand.objects.create(name='Dior')
+        self.assertEqual(brand.name, 'Dior')
+
+    def test_brand_string_representation(self):
+        brand = Brand.objects.create(name='Dior')
+        self.assertEqual(str(brand), 'Dior')
+
+
+class CategoryModelTest(TestCase):
+
+    def test_category_creation(self):
+        category = Category.objects.create(name='Men')
+        self.assertEqual(category.name, 'Men')
+
+    def test_category_string_representation(self):
+        category = Category.objects.create(name='Men')
+        self.assertEqual(str(category), 'Men')
+
+
+class PerfumeModelTest(TestCase):
+
+    def setUp(self):
+        self.brand = Brand.objects.create(name='Dior')
+        self.category = Category.objects.create(name='Men')
+
+        self.perfume = Perfume.objects.create(
+            name='Sauvage',
+            brand=self.brand,
+            description='Fresh and woody fragrance',
+            price=Decimal('85.00'),
+            rrp=Decimal('100.00'),
+            size_ml=100,
+            launch_year=2015,
+            image='perfume_images/test.jpg'
+        )
+
+        self.perfume.category.add(self.category)
+
+    def test_perfume_creation(self):
+        self.assertEqual(self.perfume.name, 'Sauvage')
+        self.assertEqual(self.perfume.price, Decimal('85.00'))
+        self.assertEqual(self.perfume.size_ml, 100)
+
+    def test_perfume_string_representation(self):
+        self.assertEqual(str(self.perfume), 'Sauvage')
+
+    def test_perfume_brand_relationship(self):
+        self.assertEqual(self.perfume.brand, self.brand)
+
+    def test_perfume_category_relationship(self):
+        self.assertIn(self.category, self.perfume.category.all())
+
+    def test_perfume_absolute_url(self):
+        self.assertEqual(
+            self.perfume.get_absolute_url(),
+            reverse('perfumes:product_detail', args=[self.perfume.id])
+        )
+
+
+class CatalogueViewsTest(TestCase):
+
+    def setUp(self):
+        self.brand = Brand.objects.create(name='Dior')
+        self.other_brand = Brand.objects.create(name='Chanel')
+
+        self.men = Category.objects.create(name='Men')
+        self.women = Category.objects.create(name='Women')
+
+        self.sauvage = Perfume.objects.create(
+            name='Sauvage',
+            brand=self.brand,
+            description='Fresh woody fragrance',
+            price=Decimal('85.00'),
+            size_ml=100,
+            image=self.create_test_image()
+        )
+        self.sauvage.category.add(self.men)
+
+        self.chanel = Perfume.objects.create(
+            name='Chanel No 5',
+            brand=self.other_brand,
+            description='Floral fragrance',
+            price=Decimal('120.00'),
+            size_ml=100,
+            image=self.create_test_image()
+        )
+        self.chanel.category.add(self.women)
+
+    def test_catalogue_page_loads(self):
+        response = self.client.get(reverse('perfumes:all_products'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'perfumes/category.html')
+
+    def test_catalogue_displays_products(self):
+        response = self.client.get(reverse('perfumes:all_products'))
+
+        self.assertContains(response, 'Sauvage')
+        self.assertContains(response, 'Chanel No 5')
+
+    def test_search_by_name(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'Sauvage'}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_search_by_description(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'q': 'Floral'}
+        )
+
+        self.assertContains(response, 'Chanel No 5')
+        self.assertNotContains(response, 'Sauvage')
+
+    def test_filter_by_brand(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'brand': self.brand.id}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_filter_by_category(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'category': self.men.id}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_filter_by_price_range(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'min_price': '80', 'max_price': '100'}
+        )
+
+        self.assertContains(response, 'Sauvage')
+        self.assertNotContains(response, 'Chanel No 5')
+
+    def test_invalid_price_range_resets_to_default(self):
+        response = self.client.get(
+            reverse('perfumes:all_products'),
+            {'min_price': '200', 'max_price': '100'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Sauvage')
+        self.assertContains(response, 'Chanel No 5')
+
+    def test_category_page_loads(self):
+        response = self.client.get(
+            reverse('perfumes:products_by_category', args=[self.men.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['category'], self.men)
+
+    def test_invalid_category_returns_404(self):
+        response = self.client.get(
+            reverse('perfumes:products_by_category', args=[9999])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_product_detail_page_loads(self):
+        response = self.client.get(
+            reverse('perfumes:product_detail', args=[self.sauvage.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'perfumes/product.html')
+        self.assertEqual(response.context['perfume'], self.sauvage)
+
+    def test_invalid_product_returns_404(self):
+        response = self.client.get(
+            reverse('perfumes:product_detail', args=[9999])
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_catalogue_pagination(self):
+        for i in range(7):
+            perfume = Perfume.objects.create(
+                name=f'Perfume {i}',
+                brand=self.brand,
+                description='Test fragrance',
+                price=Decimal('50.00'),
+                size_ml=50,
+                image=self.create_test_image()
+            )
+            perfume.category.add(self.men)
+
+        response = self.client.get(reverse('perfumes:all_products'))
+
+        self.assertEqual(len(response.context['perfumes']), 6)
+        self.assertTrue(response.context['page_obj'].has_next())
+        
+    def create_test_image(self):
+        image = Image.new('RGB', (100, 100), color='red')
+        image_io = BytesIO()
+        image.save(image_io, format='JPEG')
+
+        return SimpleUploadedFile(
+            name='test.jpg',
+            content=image_io.getvalue(),
+            content_type='image/jpeg'
+        )
