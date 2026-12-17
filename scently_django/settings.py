@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'imagekit',
     'orders',
     'reviews',
+    'vouchers',
 ]
 
 MIDDLEWARE = [
