@@ -136,6 +136,29 @@ Checkout - Scently
 
         <div class="col-md-5">
 
+            <h4>Voucher Code</h4>
+
+            <form method="post" class="mb-3">
+                {% csrf_token %}
+
+                <div class="input-group">
+                    <input type="text" name="voucher_code" class="form-control" placeholder="Enter voucher code"
+                        required>
+
+                    <button type="submit" name="apply_voucher" class="btn btn-outline-primary">
+                        Apply Voucher
+                    </button>
+                </div>
+            </form>
+
+            {% if messages %}
+            {% for message in messages %}
+            <p class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </p>
+            {% endfor %}
+            {% endif %}
+
             <h3>Order Summary</h3>
 
             <table class="table table-bordered">

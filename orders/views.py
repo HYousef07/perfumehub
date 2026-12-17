@@ -14,9 +14,14 @@ from cart.views import _cart_id
 from .forms import CheckoutForm
 from .models import Order, OrderItem
 
+from django.contrib import messages
+from django.utils import timezone
+from vouchers.models import Voucher
+
 
 @login_required
 def checkout(request):
+
     try:
         cart = Cart.objects.get(cart_id=_cart_id(request))
     except Cart.DoesNotExist:
@@ -35,7 +40,55 @@ def checkout(request):
         Decimal('0.00')
     )
 
+    selected_voucher = None
+    voucher_id = request.session.get('voucher_id')
+
+    if voucher_id:
+        try:
+            selected_voucher = Voucher.objects.get(
+                id=voucher_id,
+                active=True,
+                valid_from__lte=timezone.now(),
+                valid_to__gte=timezone.now()
+            )
+        except Voucher.DoesNotExist:
+            request.session.pop('voucher_id', None)
+            messages.error(
+                request,
+                'Your previously selected voucher is no longer valid.'
+            )
+
     if request.method == 'POST':
+
+        if 'apply_voucher' in request.POST:
+            voucher_code = request.POST.get('voucher_code', '').strip()
+
+            try:
+                selected_voucher = Voucher.objects.get(
+                    code__iexact=voucher_code,
+                    active=True,
+                    valid_from__lte=timezone.now(),
+                    valid_to__gte=timezone.now()
+                )
+
+                request.session['voucher_id'] = selected_voucher.id
+
+                messages.success(
+                    request,
+                    f'Voucher {selected_voucher.code} applied successfully.'
+                )
+
+            except Voucher.DoesNotExist:
+                request.session.pop('voucher_id', None)
+                selected_voucher = None
+
+                messages.error(
+                    request,
+                    'Invalid, expired, or inactive voucher code.'
+                )
+
+            return redirect('orders:checkout')
+
         form = CheckoutForm(request.POST)
 
         if form.is_valid():
@@ -119,6 +172,7 @@ def checkout(request):
             'form': form,
             'cart_items': cart_items,
             'total': total,
+            'selected_voucher': selected_voucher,
         }
     )
 
