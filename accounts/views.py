@@ -8,6 +8,11 @@ from .forms import CustomUserCreationForm
 from .models import CustomUser, Profile
 
 
+def create_user_groups():
+    Group.objects.get_or_create(name='Customer')
+    Group.objects.get_or_create(name='Manager')
+
+
 class SignUpView(CreateView):
     model = CustomUser
     form_class = CustomUserCreationForm
@@ -17,13 +22,11 @@ class SignUpView(CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
 
-        customer_group, created = Group.objects.get_or_create(
-            name='Customer'
-        )
-
+        create_user_groups()
+        customer_group = Group.objects.get(name='Customer')
         self.object.groups.add(customer_group)
-        login(self.request, self.object)
 
+        login(self.request, self.object)
         return response
 
 
@@ -31,8 +34,9 @@ class ProfileEditView(UpdateView):
     model = Profile
     template_name = 'registration/edit_profile.html'
     fields = ['date_of_birth', 'fav_author']
+
     def get_success_url(self):
-        return reverse('accounts:show_profile', kwargs={'pk' : self.object.pk})
+        return reverse('accounts:show_profile', kwargs={'pk': self.object.pk})
 
 
 class ProfilePageView(DetailView):
