@@ -205,9 +205,6 @@ def checkout(request):
         }
     )
 
-
-
-
 def send_order_confirmation_email(order):
     subject = f'Scently Order Confirmation - {order.order_number}'
 
