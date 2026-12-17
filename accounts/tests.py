@@ -1,7 +1,11 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.urls import reverse
+
 from .models import Profile
+from .views import create_user_groups
 
 
 class CustomUserTestCase(TestCase):
@@ -79,3 +83,48 @@ class ProfileViewsTest(TestCase):
             response,
             'registration/edit_profile.html'
         )
+
+
+class UserGroupsTest(TestCase):
+
+    def test_create_customer_and_manager_groups(self):
+        create_user_groups()
+
+        self.assertTrue(Group.objects.filter(name='Customer').exists())
+        self.assertTrue(Group.objects.filter(name='Manager').exists())
+
+    def test_new_user_is_assigned_customer_group(self):
+        create_user_groups()
+
+        user = get_user_model().objects.create_user(
+            username='customer_test',
+            password='testpassword'
+        )
+
+        customer_group = Group.objects.get(name='Customer')
+        user.groups.add(customer_group)
+
+        self.assertIn(customer_group, user.groups.all())
+
+
+class ManagerPermissionsTest(TestCase):
+
+    def test_manager_has_required_permissions(self):
+        call_command('setup_permissions')
+
+        manager_group = Group.objects.get(name='Manager')
+
+        required_permissions = [
+            'add_perfume', 'change_perfume', 'delete_perfume', 'view_perfume',
+            'add_brand', 'change_brand', 'delete_brand', 'view_brand',
+            'add_category', 'change_category', 'delete_category', 'view_category',
+            'add_order', 'change_order', 'delete_order', 'view_order',
+            'add_orderitem', 'change_orderitem', 'delete_orderitem', 'view_orderitem',
+            'add_voucher', 'change_voucher', 'delete_voucher', 'view_voucher',
+        ]
+
+        for codename in required_permissions:
+            self.assertTrue(
+                manager_group.permissions.filter(codename=codename).exists(),
+                f'Manager is missing {codename}'
+            )
