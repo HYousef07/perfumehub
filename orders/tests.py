@@ -281,3 +281,355 @@ class CheckoutTests(TestCase):
             stripe_args['line_items'][0]['price_data']['currency'],
             'eur'
         )
+
+class OrderHistoryAndDetailsTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='ordertestuser',
+            email='order@test.com',
+            password='testpassword123'
+        )
+
+        self.other_user = get_user_model().objects.create_user(
+            username='otheruser',
+            email='other@test.com',
+            password='testpassword123'
+        )
+
+        self.order = Order.objects.create(
+            customer=self.user,
+            first_name='Test',
+            last_name='Customer',
+            email='order@test.com',
+            phone='123456789',
+            billing_address='1 Test Street',
+            billing_city='Dublin',
+            billing_postcode='D01TEST',
+            billing_country='Ireland',
+            shipping_address='1 Test Street',
+            shipping_city='Dublin',
+            shipping_postcode='D01TEST',
+            shipping_country='Ireland',
+            total=Decimal('100.00'),
+            payment_status='paid'
+        )
+
+        OrderItem.objects.create(
+            order=self.order,
+            perfume=None,
+            perfume_name='Test Perfume',
+            quantity=2,
+            price=Decimal('50.00')
+        )
+
+        self.client.force_login(self.user)
+
+    def test_order_history_displays_users_orders(self):
+        response = self.client.get(
+            reverse('orders:order_history')
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'orders/order_history.html'
+        )
+        self.assertContains(
+            response,
+            str(self.order.order_number)
+        )
+
+    def test_order_history_only_shows_current_users_orders(self):
+        other_order = Order.objects.create(
+            customer=self.other_user,
+            first_name='Other',
+            last_name='Customer',
+            email='other@test.com',
+            phone='123456789',
+            billing_address='2 Other Street',
+            billing_city='Cork',
+            billing_postcode='T12TEST',
+            billing_country='Ireland',
+            shipping_address='2 Other Street',
+            shipping_city='Cork',
+            shipping_postcode='T12TEST',
+            shipping_country='Ireland',
+            total=Decimal('50.00')
+        )
+
+        response = self.client.get(
+            reverse('orders:order_history')
+        )
+
+        self.assertContains(
+            response,
+            str(self.order.order_number)
+        )
+        self.assertNotContains(
+            response,
+            str(other_order.order_number)
+        )
+
+    def test_order_details_displays_correct_order(self):
+        response = self.client.get(
+            reverse(
+                'orders:order_details',
+                kwargs={
+                    'order_number': self.order.order_number
+                }
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'orders/order_details.html'
+        )
+        self.assertEqual(
+            response.context['order'],
+            self.order
+        )
+
+    def test_user_cannot_view_another_users_order(self):
+        other_order = Order.objects.create(
+            customer=self.other_user,
+            first_name='Other',
+            last_name='Customer',
+            email='other@test.com',
+            phone='123456789',
+            billing_address='2 Other Street',
+            billing_city='Cork',
+            billing_postcode='T12TEST',
+            billing_country='Ireland',
+            shipping_address='2 Other Street',
+            shipping_city='Cork',
+            shipping_postcode='T12TEST',
+            shipping_country='Ireland',
+            total=Decimal('50.00')
+        )
+
+        response = self.client.get(
+            reverse(
+                'orders:order_details',
+                kwargs={
+                    'order_number': other_order.order_number
+                }
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_order_confirmation_displays_correct_order(self):
+        response = self.client.get(
+            reverse(
+                'orders:order_confirmation',
+                kwargs={
+                    'order_number': self.order.order_number
+                }
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response,
+            'orders/order_confirmation.html'
+        )
+        self.assertEqual(
+            response.context['order'],
+            self.order
+        )
+
+    def test_user_cannot_view_another_users_confirmation(self):
+        other_order = Order.objects.create(
+            customer=self.other_user,
+            first_name='Other',
+            last_name='Customer',
+            email='other@test.com',
+            phone='123456789',
+            billing_address='2 Other Street',
+            billing_city='Cork',
+            billing_postcode='T12TEST',
+            billing_country='Ireland',
+            shipping_address='2 Other Street',
+            shipping_city='Cork',
+            shipping_postcode='T12TEST',
+            shipping_country='Ireland',
+            total=Decimal('50.00')
+        )
+
+        response = self.client.get(
+            reverse(
+                'orders:order_confirmation',
+                kwargs={
+                    'order_number': other_order.order_number
+                }
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+        
+class VoucherTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='voucheruser',
+            email='voucher@test.com',
+            password='testpassword123'
+        )
+
+        self.brand = Brand.objects.create(name='Voucher Brand')
+        self.category = Category.objects.create(name='Voucher Category')
+
+        self.perfume = Perfume.objects.create(
+            name='Voucher Perfume',
+            brand=self.brand,
+            description='Perfume for voucher testing',
+            price=Decimal('100.00'),
+            size_ml=100
+        )
+
+        self.perfume.category.add(self.category)
+
+        self.client.force_login(self.user)
+
+        session = self.client.session
+        self.cart = Cart.objects.create(
+            cart_id=session.session_key
+        )
+
+        CartItem.objects.create(
+            cart=self.cart,
+            perfume=self.perfume,
+            quantity=1,
+            active=True
+        )
+
+        self.voucher = Voucher.objects.create(
+            code='SAVE10',
+            valid_from=timezone.now() - timedelta(days=1),
+            valid_to=timezone.now() + timedelta(days=1),
+            discount_amount=Decimal('10.00'),
+            active=True
+        )
+
+    def test_valid_voucher_is_applied(self):
+        response = self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'SAVE10'
+            }
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('orders:checkout')
+        )
+
+        self.assertEqual(
+            self.client.session.get('voucher_id'),
+            self.voucher.id
+        )
+
+    def test_voucher_code_is_case_insensitive(self):
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'save10'
+            }
+        )
+
+        self.assertEqual(
+            self.client.session.get('voucher_id'),
+            self.voucher.id
+        )
+
+    def test_invalid_voucher_is_rejected(self):
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'INVALID'
+            }
+        )
+
+        self.assertNotIn(
+            'voucher_id',
+            self.client.session
+        )
+
+    def test_inactive_voucher_is_rejected(self):
+        self.voucher.active = False
+        self.voucher.save()
+
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'SAVE10'
+            }
+        )
+
+        self.assertNotIn(
+            'voucher_id',
+            self.client.session
+        )
+
+    def test_expired_voucher_is_rejected(self):
+        self.voucher.valid_to = (
+            timezone.now() - timedelta(days=1)
+        )
+        self.voucher.save()
+
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'SAVE10'
+            }
+        )
+
+        self.assertNotIn(
+            'voucher_id',
+            self.client.session
+        )
+
+    def test_voucher_discount_is_calculated_correctly(self):
+        self.client.post(
+            reverse('orders:checkout'),
+            {
+                'apply_voucher': '1',
+                'voucher_code': 'SAVE10'
+            }
+        )
+
+        response = self.client.get(
+            reverse('orders:checkout')
+        )
+
+        self.assertEqual(
+            response.context['discount'],
+            Decimal('10.00')
+        )
+
+        self.assertEqual(
+            response.context['total'],
+            Decimal('90.00')
+        )
+
+    def test_checkout_without_voucher_has_no_discount(self):
+        response = self.client.get(
+            reverse('orders:checkout')
+        )
+
+        self.assertEqual(
+            response.context['discount'],
+            Decimal('0.00')
+        )
+
+        self.assertEqual(
+            response.context['total'],
+            Decimal('100.00')
+        )
