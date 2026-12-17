@@ -52,6 +52,8 @@ class Order(models.Model):
     default='pending'
     )
 
+    confirmation_email_sent = models.BooleanField(default=False)
+    
     stripe_session_id = models.CharField(
     max_length=255,
     blank=True,

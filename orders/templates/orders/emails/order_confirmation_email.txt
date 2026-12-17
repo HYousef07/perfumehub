@@ -1,0 +1,24 @@
+Hi {{ order.first_name }},
+
+Thank you for shopping with Scently!
+
+Your payment has been received and your order is confirmed.
+
+Order Number: {{ order.order_number }}
+
+Order Details:
+{% for item in order.items.all %}
+- {{ item.perfume_name }} x {{ item.quantity }} — €{{ item.sub_total }}
+{% endfor %}
+
+Total Paid: €{{ order.total }}
+
+Shipping Address:
+{{ order.shipping_address }}
+{{ order.shipping_city }}
+{{ order.shipping_postcode }}
+{{ order.shipping_country }}
+
+Thank you for choosing Scently!
+
+The Scently Team

@@ -18,6 +18,9 @@ from django.contrib import messages
 from django.utils import timezone
 from vouchers.models import Voucher
 
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+
 
 @login_required
 def checkout(request):
@@ -203,7 +206,24 @@ def checkout(request):
     )
 
 
-@login_required
+
+
+def send_order_confirmation_email(order):
+    subject = f'Scently Order Confirmation - {order.order_number}'
+
+    message = render_to_string(
+        'orders/emails/order_confirmation_email.txt',
+        {'order': order}
+    )
+
+    send_mail(
+        subject,
+        message,
+        settings.DEFAULT_FROM_EMAIL,
+        [order.email],
+        fail_silently=False,
+    )
+
 def payment_success(request):
     session_id = request.GET.get('session_id')
 
@@ -221,8 +241,14 @@ def payment_success(request):
     session = stripe.checkout.Session.retrieve(session_id)
 
     if session.payment_status == 'paid':
-        order.payment_status = 'paid'
-        order.save(update_fields=['payment_status'])
+        if not order.confirmation_email_sent:
+            order.payment_status = 'paid'
+            order.save(update_fields=['payment_status'])
+
+            send_order_confirmation_email(order)
+
+            order.confirmation_email_sent = True
+            order.save(update_fields=['confirmation_email_sent'])
 
         try:
             cart = Cart.objects.get(cart_id=_cart_id(request))
