@@ -57,7 +57,7 @@ def render_catalogue(request, perfumes, category=None):
         price__lte=maximum
     )
 
-    paginator = Paginator(perfumes.distinct(), 6)
+    paginator = Paginator(perfumes.distinct().order_by('id'), 6)
     page_obj = paginator.get_page(request.GET.get('page'))
 
     return render(request, 'perfumes/category.html', {
