@@ -35,13 +35,24 @@ def checkout(request):
     if not cart_items.exists():
         return redirect('cart:cart_detail')
 
-    total = sum(
+    subtotal = sum(
         (item.sub_total() for item in cart_items),
         Decimal('0.00')
     )
 
+    discount = Decimal('0.00')
+    total = subtotal
+
     selected_voucher = None
     voucher_id = request.session.get('voucher_id')
+
+    if selected_voucher:
+        discount = (
+            subtotal * selected_voucher.discount_amount
+            / Decimal('100')
+        ).quantize(Decimal('0.01'))
+
+        total = subtotal - discount
 
     if voucher_id:
         try:
@@ -136,10 +147,23 @@ def checkout(request):
                     'quantity': item.quantity,
                 })
 
+            stripe_discounts = []
+
+            if selected_voucher:
+                stripe_coupon = stripe.Coupon.create(
+                    percent_off=float(selected_voucher.discount_amount),
+                    duration='once'
+                )
+
+                stripe_discounts.append({
+                    'coupon': stripe_coupon.id
+                })
+
             checkout_session = stripe.checkout.Session.create(
                 payment_method_types=['card'],
                 line_items=line_items,
                 mode='payment',
+                discounts=stripe_discounts if stripe_discounts else None,
                 success_url=(
                     request.build_absolute_uri(
                         reverse('orders:payment_success')
@@ -171,6 +195,8 @@ def checkout(request):
         {
             'form': form,
             'cart_items': cart_items,
+            'total': total,
+            'discount': discount,
             'total': total,
             'selected_voucher': selected_voucher,
         }
