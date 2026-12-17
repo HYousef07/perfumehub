@@ -1,6 +1,7 @@
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic import DetailView
 from django.contrib.auth import login
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group
 from django.urls import reverse_lazy, reverse
 
@@ -30,7 +31,7 @@ class SignUpView(CreateView):
         return response
 
 
-class ProfileEditView(UpdateView):
+class ProfileEditView(LoginRequiredMixin, UpdateView):
     model = Profile
     template_name = 'registration/edit_profile.html'
     fields = ['date_of_birth', 'fav_author']
@@ -39,6 +40,6 @@ class ProfileEditView(UpdateView):
         return reverse('accounts:show_profile', kwargs={'pk': self.object.pk})
 
 
-class ProfilePageView(DetailView):
+class ProfilePageView(LoginRequiredMixin, DetailView):
     model = Profile
     template_name = 'registration/user_profile.html'
