@@ -7,6 +7,7 @@ from datetime import timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import patch
+from django.contrib.messages import get_messages
 
 from cart.models import Cart, CartItem
 from perfumes.models import Perfume, Brand, Category
@@ -633,3 +634,168 @@ class VoucherTests(TestCase):
             response.context['total'],
             Decimal('100.00')
         )
+        
+class StripePaymentTesting(CheckoutTests):
+
+    @patch('orders.views.stripe.checkout.Session.retrieve')
+    def test_paid_stripe_session_marks_order_as_paid(
+        self, mock_retrieve
+    ):
+        mock_retrieve.return_value = SimpleNamespace(
+            payment_status='paid'
+        )
+
+        order = Order.objects.create(
+            customer=self.user,
+            first_name='Test',
+            last_name='Customer',
+            email='checkout@test.com',
+            phone='123456789',
+            billing_address='1 Test Street',
+            billing_city='Dublin',
+            billing_postcode='D01TEST',
+            billing_country='Ireland',
+            shipping_address='1 Test Street',
+            shipping_city='Dublin',
+            shipping_postcode='D01TEST',
+            shipping_country='Ireland',
+            total=Decimal('100.00'),
+            payment_status='pending',
+            stripe_session_id='paid_session'
+        )
+
+        response = self.client.get(
+            reverse('orders:payment_success'),
+            {'session_id': 'paid_session'}
+        )
+
+        order.refresh_from_db()
+
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertRedirects(
+            response,
+            reverse(
+                'orders:order_confirmation',
+                kwargs={'order_number': order.order_number}
+            ),
+            fetch_redirect_response=False
+        )
+
+    @patch('orders.views.stripe.checkout.Session.retrieve')
+    def test_unpaid_stripe_session_redirects_to_payment_cancel(
+        self, mock_retrieve
+    ):
+        mock_retrieve.return_value = SimpleNamespace(
+            payment_status='unpaid'
+        )
+
+        order = Order.objects.create(
+            customer=self.user,
+            first_name='Test',
+            last_name='Customer',
+            email='checkout@test.com',
+            phone='123456789',
+            billing_address='1 Test Street',
+            billing_city='Dublin',
+            billing_postcode='D01TEST',
+            billing_country='Ireland',
+            shipping_address='1 Test Street',
+            shipping_city='Dublin',
+            shipping_postcode='D01TEST',
+            shipping_country='Ireland',
+            total=Decimal('100.00'),
+            payment_status='pending',
+            stripe_session_id='unpaid_session'
+        )
+
+        response = self.client.get(
+            reverse('orders:payment_success'),
+            {'session_id': 'unpaid_session'}
+        )
+
+        order.refresh_from_db()
+
+        self.assertEqual(order.payment_status, 'pending')
+        self.assertRedirects(
+            response,
+            reverse(
+                'orders:payment_cancel',
+                kwargs={'order_number': order.order_number}
+            ),
+            fetch_redirect_response=False
+        )
+
+    def test_payment_success_without_session_id_redirects_to_cart(self):
+        response = self.client.get(
+            reverse('orders:payment_success')
+        )
+
+        self.assertRedirects(
+            response,
+            reverse('cart:cart_detail'),
+            fetch_redirect_response=False
+        )
+
+    def test_payment_cancel_marks_pending_order_as_failed(self):
+        order = Order.objects.create(
+            customer=self.user,
+            first_name='Test',
+            last_name='Customer',
+            email='checkout@test.com',
+            phone='123456789',
+            billing_address='1 Test Street',
+            billing_city='Dublin',
+            billing_postcode='D01TEST',
+            billing_country='Ireland',
+            shipping_address='1 Test Street',
+            shipping_city='Dublin',
+            shipping_postcode='D01TEST',
+            shipping_country='Ireland',
+            total=Decimal('100.00'),
+            payment_status='pending'
+        )
+
+        response = self.client.get(
+            reverse(
+                'orders:payment_cancel',
+                kwargs={'order_number': order.order_number}
+            )
+        )
+
+        order.refresh_from_db()
+
+        self.assertEqual(order.payment_status, 'failed')
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(
+            response, 'orders/payment_failed.html'
+        )
+
+    def test_cancelled_payment_does_not_change_paid_order(self):
+        order = Order.objects.create(
+            customer=self.user,
+            first_name='Test',
+            last_name='Customer',
+            email='checkout@test.com',
+            phone='123456789',
+            billing_address='1 Test Street',
+            billing_city='Dublin',
+            billing_postcode='D01TEST',
+            billing_country='Ireland',
+            shipping_address='1 Test Street',
+            shipping_city='Dublin',
+            shipping_postcode='D01TEST',
+            shipping_country='Ireland',
+            total=Decimal('100.00'),
+            payment_status='paid'
+        )
+
+        self.client.get(
+            reverse(
+                'orders:payment_cancel',
+                kwargs={'order_number': order.order_number}
+            )
+        )
+
+        order.refresh_from_db()
+
+        self.assertEqual(order.payment_status, 'paid')
