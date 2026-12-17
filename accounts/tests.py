@@ -128,3 +128,113 @@ class ManagerPermissionsTest(TestCase):
                 manager_group.permissions.filter(codename=codename).exists(),
                 f'Manager is missing {codename}'
             )
+
+class AuthenticationViewsTest(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='loginuser',
+            email='loginuser@test.com',
+            password='testpassword123',
+            age=23
+        )
+
+    def test_signup_page_loads(self):
+        response = self.client.get(reverse('accounts:signup'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'registration/signup.html')
+
+    def test_signup_creates_user_and_logs_them_in(self):
+        response = self.client.post(
+            reverse('accounts:signup'),
+            {
+                'username': 'newcustomer',
+                'email': 'newcustomer@test.com',
+                'password1': 'StrongPassword123!',
+                'password2': 'StrongPassword123!',
+                'age': 21,
+            }
+        )
+
+        self.assertTrue(
+            get_user_model().objects.filter(username='newcustomer').exists()
+        )
+
+        new_user = get_user_model().objects.get(username='newcustomer')
+        self.assertTrue(new_user.groups.filter(name='Customer').exists())
+        self.assertEqual(int(self.client.session['_auth_user_id']), new_user.pk)
+
+    def test_login_with_valid_credentials(self):
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': 'loginuser',
+                'password': 'testpassword123',
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(int(self.client.session['_auth_user_id']), self.user.pk)
+
+    def test_login_with_invalid_credentials(self):
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': 'loginuser',
+                'password': 'wrongpassword',
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_logout(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse('logout'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class ProfileAccessTests(TestCase):
+
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='profileowner',
+            password='testpassword'
+        )
+
+        self.profile = self.user.profile
+
+    def test_profile_page_requires_login(self):
+        response = self.client.get(
+            reverse('accounts:show_profile', args=[self.profile.pk])
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_edit_profile_requires_login(self):
+        response = self.client.get(
+            reverse('accounts:edit_profile', args=[self.profile.pk])
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+    def test_profile_edit_saves_changes(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(
+            reverse('accounts:edit_profile', args=[self.profile.pk]),
+            {
+                'date_of_birth': '2002-05-10',
+                'fav_author': 'Test Author',
+            }
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.profile.refresh_from_db()
+        self.assertEqual(str(self.profile.date_of_birth), '2002-05-10')
+        self.assertEqual(self.profile.fav_author, 'Test Author')
