@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
+from django.db import IntegrityError, transaction
 
 from perfumes.models import Perfume
 from .forms import ReviewForm
@@ -23,14 +24,16 @@ def submit_review(request, perfume_id):
             review.perfume = perfume
 
             try:
-                review.save()
+                with transaction.atomic():
+                    review.save()
+
                 messages.success(
                     request,
                     'Your review has been submitted successfully.'
                 )
                 return redirect(perfume.get_absolute_url())
 
-            except Exception:
+            except IntegrityError:
                 messages.error(
                     request,
                     'You have already reviewed this perfume.'
