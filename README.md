@@ -85,6 +85,12 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000. Add some perfumes through `/admin`, then pay with Stripe's test card `4242 4242 4242 4242`.
 
+### Add products in bulk
+
+In `/admin`, open **Perfumes**, click **Import CSV** and choose a file. `sample_data/perfumes_sample.csv` has 8 products to try and shows the format. Importing a file again updates the same products instead of duplicating them.
+
+To use your own photos, put them in `media/perfume_images/` and write the file name in the `image` column.
+
 ## 🗺️ Roadmap
 
 Still to do on the Jira board:

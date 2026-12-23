@@ -1,11 +1,15 @@
+import tempfile
 from decimal import Decimal
 from io import BytesIO
 from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from django.test import TestCase
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from .importer import PLACEHOLDER_IMAGE
 from .models import Brand, Category, Perfume
 
 
@@ -345,3 +349,116 @@ class SearchAndDiscoveryTesting(CatalogueViewsTest):
                 for perfume in response.context['perfumes']
             )
         )
+
+
+@override_settings(MEDIA_ROOT=tempfile.gettempdir())
+class PerfumeImportTest(TestCase):
+
+    HEADER = 'name,brand,categories,description,price,size_ml,rrp,image\n'
+    SAUVAGE = 'Sauvage,Dior,Men|Unisex,Fresh and woody,85.00,100,100.00,\n'
+
+    def setUp(self):
+        self.url = reverse('admin:perfumes_perfume_import')
+        self.admin_user = get_user_model().objects.create_superuser(
+            username='boss', password='pass12345'
+        )
+        self.client.force_login(self.admin_user)
+
+    def upload(self, content):
+        if isinstance(content, str):
+            content = content.encode()
+
+        return self.client.post(self.url, {
+            'csv_file': SimpleUploadedFile('perfumes.csv', content)
+        })
+
+    def test_import_creates_perfume_brand_and_categories(self):
+        response = self.upload(self.HEADER + self.SAUVAGE)
+
+        self.assertRedirects(
+            response, reverse('admin:perfumes_perfume_changelist')
+        )
+        perfume = Perfume.objects.get()
+        self.assertEqual(perfume.brand.name, 'Dior')
+        self.assertEqual(perfume.price, Decimal('85.00'))
+        self.assertEqual(perfume.rrp, Decimal('100.00'))
+        self.assertEqual(perfume.image.name, PLACEHOLDER_IMAGE)
+        self.assertEqual(
+            set(perfume.category.values_list('name', flat=True)),
+            {'Men', 'Unisex'}
+        )
+
+    def test_import_again_updates_and_keeps_image(self):
+        self.upload(self.HEADER + self.SAUVAGE)
+        Perfume.objects.update(image='perfume_images/mine.jpg')
+
+        self.upload(
+            self.HEADER + 'sauvage,DIOR,Men,Fresh and woody,79.00,100,,\n'
+        )
+
+        perfume = Perfume.objects.get()
+        self.assertEqual(perfume.price, Decimal('79.00'))
+        self.assertEqual(perfume.rrp, Decimal('100.00'))
+        self.assertEqual(perfume.image.name, 'perfume_images/mine.jpg')
+        self.assertEqual(Brand.objects.count(), 1)
+
+    def test_different_sizes_are_separate_perfumes(self):
+        self.upload(
+            self.HEADER + self.SAUVAGE
+            + 'Sauvage,Dior,Men,Fresh and woody,60.00,60,,\n'
+        )
+
+        self.assertEqual(Perfume.objects.count(), 2)
+
+    def test_one_bad_row_imports_nothing(self):
+        bad_rows = [
+            'Eros,Versace,Men,Minty,free,100,,\n',
+            'Eros,Versace,Men,Minty,NaN,100,,\n',
+            'Eros,Versace,Men,Minty,-5,100,,\n',
+            'Eros,Versace,Men,Minty,50.00,100ml,,\n',
+            'Eros,Versace,,Minty,50.00,100,,\n',
+            'Eros,Versace,Men,Minty,50.00,100,,missing.jpg\n',
+            'Eros,Versace,Men,Minty,50.00,100,,../secret.jpg\n',
+            'Eros,Versace,Men,Minty, fresh,50.00,100,,\n',
+            self.SAUVAGE,
+        ]
+
+        for bad_row in bad_rows:
+            with self.subTest(row=bad_row):
+                response = self.upload(self.HEADER + self.SAUVAGE + bad_row)
+
+                self.assertContains(response, 'Line 3')
+                self.assertEqual(Perfume.objects.count(), 0)
+                self.assertEqual(Brand.objects.count(), 0)
+
+    def test_unusable_files_are_rejected(self):
+        for content in ['name,brand\nSauvage,Dior\n', self.HEADER, b'\xff\xfe']:
+            with self.subTest(content=content):
+                response = self.upload(content)
+
+                self.assertContains(response, 'Nothing was imported')
+
+    def test_sample_file_imports(self):
+        sample = settings.BASE_DIR / 'sample_data' / 'perfumes_sample.csv'
+
+        self.upload(sample.read_bytes())
+
+        self.assertEqual(Perfume.objects.count(), 8)
+
+    def test_staff_without_permission_cannot_import(self):
+        staff = get_user_model().objects.create_user(
+            username='staff', password='pass12345', is_staff=True
+        )
+        self.client.force_login(staff)
+
+        response = self.upload(self.HEADER + self.SAUVAGE)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Perfume.objects.count(), 0)
+
+    def test_import_button_is_on_the_perfume_list(self):
+        response = self.client.get(
+            reverse('admin:perfumes_perfume_changelist')
+        )
+
+        self.assertContains(response, self.url)
