@@ -49,14 +49,6 @@ def checkout(request):
     selected_voucher = None
     voucher_id = request.session.get('voucher_id')
 
-    if selected_voucher:
-        discount = (
-            subtotal * selected_voucher.discount_amount
-            / Decimal('100')
-        ).quantize(Decimal('0.01'))
-
-        total = subtotal - discount
-
     if voucher_id:
         try:
             selected_voucher = Voucher.objects.get(
@@ -71,6 +63,14 @@ def checkout(request):
                 request,
                 'Your previously selected voucher is no longer valid.'
             )
+
+    if selected_voucher:
+        discount = (
+            subtotal * selected_voucher.discount_amount
+            / Decimal('100')
+        ).quantize(Decimal('0.01'))
+
+        total = subtotal - discount
 
     if request.method == 'POST':
 
@@ -200,7 +200,6 @@ def checkout(request):
             'cart_items': cart_items,
             'total': total,
             'discount': discount,
-            'total': total,
             'selected_voucher': selected_voucher,
         }
     )
