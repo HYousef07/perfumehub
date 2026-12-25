@@ -851,3 +851,27 @@ main:focus { outline: none; }
 
     .site-nav__right .nav-icon { width: 38px; }
 }
+
+/* 12. Forms ---------------------------------------------------------------- */
+.auth-card {
+    max-width: 420px;
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-5);
+}
+
+.auth-card__logo {
+    width: 150px;
+    margin: 0 auto var(--space-5);
+}
+
+.field-optional { color: var(--ash); }
+
+.form-control[aria-invalid="true"],
+.form-select[aria-invalid="true"] { border-color: var(--danger); }
+
+.form-text ul {
+    margin: 0;
+    padding-left: var(--space-4);
+}
+
+input[type="date"] { color-scheme: dark; }

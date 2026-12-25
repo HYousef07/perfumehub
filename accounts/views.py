@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import Group
 from django.urls import reverse_lazy, reverse
 
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, ProfileForm
 from .models import CustomUser, Profile
 
 
@@ -33,8 +33,12 @@ class SignUpView(CreateView):
 
 class ProfileEditView(LoginRequiredMixin, UpdateView):
     model = Profile
+    form_class = ProfileForm
     template_name = 'registration/edit_profile.html'
-    fields = ['date_of_birth', 'fav_author']
+
+    def get_queryset(self):
+        # People can only edit their own profile
+        return Profile.objects.filter(user=self.request.user)
 
     def get_success_url(self):
         return reverse('accounts:show_profile', kwargs={'pk': self.object.pk})

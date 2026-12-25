@@ -16,110 +16,39 @@ Checkout - Scently
             <form method="post">
                 {% csrf_token %}
 
-                <h3>Customer Details</h3>
+                {% for error in form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ error }}</div>
+                {% endfor %}
 
-                <div class="mb-3">
-                    {{ form.first_name.label_tag }}
-                    {{ form.first_name }}
-                    {% for error in form.first_name.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
+                <h2 class="h4 mb-3">Customer Details</h2>
+
+                <div class="row gx-3">
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.first_name %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.last_name %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.email %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.phone %}</div>
                 </div>
 
-                <div class="mb-3">
-                    {{ form.last_name.label_tag }}
-                    {{ form.last_name }}
-                    {% for error in form.last_name.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
+                <hr class="my-4">
+
+                <h2 class="h4 mb-3">Billing Address</h2>
+
+                <div class="row gx-3">
+                    <div class="col-12">{% include "includes/field.html" with field=form.billing_address %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.billing_city %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.billing_postcode %}</div>
+                    <div class="col-12">{% include "includes/field.html" with field=form.billing_country %}</div>
                 </div>
 
-                <div class="mb-3">
-                    {{ form.email.label_tag }}
-                    {{ form.email }}
-                    {% for error in form.email.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
+                <hr class="my-4">
 
-                <div class="mb-3">
-                    {{ form.phone.label_tag }}
-                    {{ form.phone }}
-                    {% for error in form.phone.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
+                <h2 class="h4 mb-3">Shipping Address</h2>
 
-                <hr>
-
-                <h3>Billing Address</h3>
-
-                <div class="mb-3">
-                    {{ form.billing_address.label_tag }}
-                    {{ form.billing_address }}
-                    {% for error in form.billing_address.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.billing_city.label_tag }}
-                    {{ form.billing_city }}
-                    {% for error in form.billing_city.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.billing_postcode.label_tag }}
-                    {{ form.billing_postcode }}
-                    {% for error in form.billing_postcode.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.billing_country.label_tag }}
-                    {{ form.billing_country }}
-                    {% for error in form.billing_country.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <hr>
-
-                <h3>Shipping Address</h3>
-
-                <div class="mb-3">
-                    {{ form.shipping_address.label_tag }}
-                    {{ form.shipping_address }}
-                    {% for error in form.shipping_address.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.shipping_city.label_tag }}
-                    {{ form.shipping_city }}
-                    {% for error in form.shipping_city.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.shipping_postcode.label_tag }}
-                    {{ form.shipping_postcode }}
-                    {% for error in form.shipping_postcode.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.shipping_country.label_tag }}
-                    {{ form.shipping_country }}
-                    {% for error in form.shipping_country.errors %}
-                    <div class="text-danger">{{ error }}</div>
-                    {% endfor %}
+                <div class="row gx-3">
+                    <div class="col-12">{% include "includes/field.html" with field=form.shipping_address %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.shipping_city %}</div>
+                    <div class="col-sm-6">{% include "includes/field.html" with field=form.shipping_postcode %}</div>
+                    <div class="col-12">{% include "includes/field.html" with field=form.shipping_country %}</div>
                 </div>
 
                 <button type="submit" class="btn btn-primary">
@@ -136,13 +65,12 @@ Checkout - Scently
 
         <div class="col-md-5">
 
-            <h4>Voucher Code</h4>
-
             <form method="post" class="mb-3">
                 {% csrf_token %}
 
+                <label class="form-label" for="voucher-code">Voucher code</label>
                 <div class="input-group">
-                    <input type="text" name="voucher_code" class="form-control" placeholder="Enter voucher code"
+                    <input type="text" id="voucher-code" name="voucher_code" class="form-control" placeholder="Enter voucher code"
                         required>
 
                     <button type="submit" name="apply_voucher" class="btn btn-outline-primary">
@@ -151,7 +79,7 @@ Checkout - Scently
                 </div>
             </form>
 
-            <h3>Order Summary</h3>
+            <h2 class="h4">Order Summary</h2>
 
             <table class="table table-bordered">
                 <thead>
