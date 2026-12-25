@@ -65,13 +65,20 @@
                 <p class="text-muted">{{ perfume.size_ml }}ml</p>
 
 
-                <form action="{% url 'cart:add_cart' perfume.id %}" method="post" class="my-4" data-add-to-cart>
+                <div class="d-flex align-items-center gap-2 my-4">
 
-                    {% csrf_token %}
+                    <form action="{% url 'cart:add_cart' perfume.id %}" method="post" class="flex-grow-1"
+                        data-add-to-cart>
 
-                    <button type="submit" class="btn btn-primary w-100 btn-progress">Add to Cart</button>
+                        {% csrf_token %}
 
-                </form>
+                        <button type="submit" class="btn btn-primary w-100 btn-progress">Add to Cart</button>
+
+                    </form>
+
+                    {% include "wishlist/heart.html" %}
+
+                </div>
 
 
                 <p>{{ perfume.description }}</p>
