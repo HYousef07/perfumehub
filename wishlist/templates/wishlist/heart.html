@@ -1,0 +1,16 @@
+{# The heart button for one perfume. Signed-out visitors get a link to sign in. #}
+{% if user.is_authenticated %}
+<form class="heart-form" action="{% url 'wishlist:toggle' perfume.id %}" method="post" data-wishlist>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="heart" aria-label="Save {{ perfume.name }} to wishlist"
+        aria-pressed="{% if perfume.id in wishlist_ids %}true{% else %}false{% endif %}">
+        {% include "wishlist/heart_icon.html" %}
+    </button>
+</form>
+{% else %}
+<a class="heart heart-form" href="{% url 'login' %}?next={{ perfume.get_absolute_url|urlencode }}"
+    aria-label="Sign in to save {{ perfume.name }}">
+    {% include "wishlist/heart_icon.html" %}
+</a>
+{% endif %}

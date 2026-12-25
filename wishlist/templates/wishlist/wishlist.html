@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - Scently{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h1 class="text-center mb-5">My Wishlist</h1>
+
+    {% if perfumes %}
+    <div class="row g-3 g-md-4">
+        {% for perfume in perfumes %}
+        <div class="col-6 col-md-4 col-xl-3">
+            {% include "includes/product_card.html" %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-4">
+        <p class="text-muted">You haven't saved any perfumes yet. Press the heart on a perfume to save it here.</p>
+        <a href="{% url 'perfumes:all_products' %}" class="btn btn-primary">Shop Perfumes</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1286,3 +1286,43 @@ input[type="date"] { color-scheme: dark; }
         padding-block: var(--space-8) var(--space-9);
     }
 }
+
+/* 15. Wishlist heart -------------------------------------------------------- */
+.heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    padding: 0;
+    background: rgba(11, 11, 12, .6);
+    border: 0;
+    border-radius: var(--radius-round);
+    color: var(--ivory);
+}
+
+.heart:hover,
+.heart[aria-pressed="true"] { color: var(--gold); }
+
+.heart__outline {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+
+/* The liquid sits below the heart and rises, rolling sideways, when saved */
+.heart__liquid {
+    fill: var(--gold);
+    transform: translate(0, 24px);
+    transition: transform 900ms ease-in-out;
+}
+
+.heart[aria-pressed="true"] .heart__liquid { transform: translate(-12px, 0); }
+
+/* On cards the heart sits on the picture, above the link that covers the card */
+.product-card .heart-form {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 2;
+}
