@@ -16,7 +16,12 @@ def _cart_id(request):
     if not request.session.session_key:
         request.session.create()
 
-    return request.session.session_key
+    # Django changes the session key when someone logs in, but keeps the data.
+    # Remembering the first key here means they keep their cart.
+    if 'cart_id' not in request.session:
+        request.session['cart_id'] = request.session.session_key
+
+    return request.session['cart_id']
 
 
 @require_POST
