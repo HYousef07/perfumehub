@@ -92,6 +92,27 @@ class HomepageTest(TestCase):
 
         self.assertContains(self.get_home(), 'View your orders')
 
+    def test_slideshow_has_one_perfume_per_brand(self):
+        chanel = Perfume.objects.create(
+            name='Bleu',
+            brand=Brand.objects.create(name='Chanel'),
+            description='Woody fragrance',
+            price=Decimal('110.00'),
+            size_ml=50,
+            image='perfume_images/test.jpg',
+        )
+
+        response = self.get_home()
+
+        self.assertEqual(
+            response.context['slides'],
+            [chanel, self.perfumes[-1]]
+        )
+        self.assertContains(response, 'Next perfume')
+
+    def test_arrows_are_hidden_with_one_slide(self):
+        self.assertNotContains(self.get_home(), 'Next perfume')
+
     def test_works_with_an_empty_shop(self):
         Perfume.objects.all().delete()
 

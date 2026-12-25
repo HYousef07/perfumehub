@@ -114,6 +114,23 @@ def render_catalogue(request, perfumes, category=None):
     })
 
 
+def get_slides(limit=5):
+    """The most expensive perfume from each brand, for the homepage slideshow."""
+    slides = {}
+
+    for perfume in (
+        Perfume.objects.select_related('brand')
+        .exclude(image='')
+        .order_by('-price', 'id')
+    ):
+        slides.setdefault(perfume.brand_id, perfume)
+
+        if len(slides) == limit:
+            break
+
+    return list(slides.values())
+
+
 def home(request):
     perfumes = Perfume.objects.select_related('brand')
 
@@ -131,7 +148,7 @@ def home(request):
     )
 
     return render(request, 'perfumes/home.html', {
-        'featured': perfumes.exclude(image='').order_by('-price', 'id').first(),
+        'slides': get_slides(),
         'top_perfumes': top_perfumes,
         'has_sales': bool(top_perfumes) and top_perfumes[0].sold > 0,
         'categories': Category.objects.order_by('id')[:4],
