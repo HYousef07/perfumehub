@@ -92,28 +92,42 @@ class HomepageTest(TestCase):
 
         self.assertContains(self.get_home(), 'View your orders')
 
+    def add_brands(self, count):
+        return [
+            Perfume.objects.create(
+                name=f'Bleu {number}',
+                brand=Brand.objects.create(name=f'Brand {number}'),
+                description='Woody fragrance',
+                price=Decimal('200.00') - number,
+                size_ml=50,
+                image='perfume_images/test.jpg',
+            )
+            for number in range(count)
+        ]
+
     def test_slideshow_has_one_perfume_per_brand(self):
-        chanel = Perfume.objects.create(
-            name='Bleu',
-            brand=Brand.objects.create(name='Chanel'),
-            description='Woody fragrance',
-            price=Decimal('110.00'),
-            size_ml=50,
-            image='perfume_images/test.jpg',
-        )
+        perfumes = self.add_brands(5)
 
         response = self.get_home()
 
         self.assertEqual(
             response.context['slides'],
-            [chanel, self.perfumes[-1]]
+            [perfumes[:3], perfumes[3:] + [self.perfumes[-1]]]
         )
-        self.assertContains(response, 'Next perfume')
-        self.assertContains(response, 'js/slideshow.js')
-        self.assertContains(response, 'data-bs-slide-to=', count=len(response.context['slides']))
+        self.assertContains(response, 'data-bs-ride="carousel"')
+        self.assertContains(response, 'Next perfumes')
+        self.assertContains(response, 'data-bs-slide-to=', count=2)
+
+    def test_half_empty_slide_is_left_out(self):
+        perfumes = self.add_brands(4)
+
+        self.assertEqual(
+            self.get_home().context['slides'],
+            [perfumes[:3]]
+        )
 
     def test_arrows_are_hidden_with_one_slide(self):
-        self.assertNotContains(self.get_home(), 'Next perfume')
+        self.assertNotContains(self.get_home(), 'Next perfumes')
 
     def test_works_with_an_empty_shop(self):
         Perfume.objects.all().delete()
