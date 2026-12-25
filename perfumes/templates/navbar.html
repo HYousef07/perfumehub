@@ -1,58 +1,113 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
+{% load static nav %}
+{% get_categories as nav_categories %}
 
-    <div class="container">
+<header class="site-header">
 
-        <a class="navbar-brand" href="/">
-            Scently
-        </a>
+    <nav class="site-nav container" aria-label="Main">
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
-            aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <!-- Left: menu button on phones, links on larger screens -->
+        <div class="site-nav__left">
+            <button type="button" class="nav-icon d-lg-none" data-bs-toggle="offcanvas"
+                data-bs-target="#mobile-menu" aria-controls="mobile-menu" aria-label="Open menu">
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+            </button>
 
-            <span class="navbar-toggler-icon"></span>
+            <a class="site-nav__link d-none d-lg-inline-flex" href="{% url 'perfumes:all_products' %}">Perfumes</a>
 
-        </button>
-
-        <div class="collapse navbar-collapse" id="mainNavbar">
-
-            <ul class="navbar-nav me-auto">
-
-                <li class="nav-item">
-                    <a class="nav-link" href="/">
-                        Home
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'perfumes:all_products' %}">
-                        Perfumes
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#">
-                        Categories
-                    </a>
-                </li>
-
-            </ul>
-
-            <ul class="navbar-nav ms-auto">
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'cart:cart_detail' %}">
-                        <i class="fas fa-shopping-cart"></i>
-                        Cart
-                        <span class="badge bg-primary">
-                            {{ cart_item_count }}
-                        </span>
-                    </a>
-                </li>
-
-            </ul>
-
+            <div class="dropdown d-none d-lg-block">
+                <button type="button" class="site-nav__link dropdown-toggle" data-bs-toggle="dropdown"
+                    aria-expanded="false">Categories</button>
+                <ul class="dropdown-menu">
+                    {% for category in nav_categories %}
+                    <li>
+                        <a class="dropdown-item"
+                            href="{% url 'perfumes:products_by_category' category.id %}">{{ category.name }}</a>
+                    </li>
+                    {% empty %}
+                    <li><span class="dropdown-item-text">No categories yet</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
         </div>
 
+        <!-- Centre: logo -->
+        <a class="site-nav__logo" href="/">
+            <img src="{% static 'images/scently-logo-horizontal-on-dark.svg' %}" alt="Scently" width="157" height="40">
+        </a>
+
+        <!-- Right: search, account, cart -->
+        <div class="site-nav__right">
+            <button type="button" class="nav-icon" data-bs-toggle="collapse" data-bs-target="#nav-search"
+                aria-controls="nav-search" aria-expanded="false" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </button>
+
+            <div class="dropdown">
+                <button type="button" class="nav-icon" data-bs-toggle="dropdown" aria-expanded="false"
+                    aria-label="Account">
+                    <i class="fa-regular fa-user" aria-hidden="true"></i>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if user.is_authenticated %}
+                    <li><span class="dropdown-item-text text-muted">Welcome, {{ user.username }}</span></li>
+                    <li>
+                        <a class="dropdown-item"
+                            href="{% url 'accounts:show_profile' user.profile.pk %}">View Profile</a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                            href="{% url 'accounts:edit_profile' user.profile.pk %}">Edit Profile</a>
+                    </li>
+                    <li><a class="dropdown-item" href="{% url 'orders:order_history' %}">Order History</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item">Sign Out</button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <li><a class="dropdown-item" href="{% url 'login' %}">Sign In</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:signup' %}">Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <a class="nav-icon" href="{% url 'cart:cart_detail' %}"
+                aria-label="Cart, {{ cart_item_count }} item{{ cart_item_count|pluralize }}">
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                {% if cart_item_count %}
+                <span class="cart-badge" aria-hidden="true">{{ cart_item_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+
+    </nav>
+
+    <!-- Search row, opened by the search button -->
+    <div class="collapse" id="nav-search">
+        <form class="container d-flex gap-2 pb-3" method="get" action="{% url 'perfumes:all_products' %}">
+            <input type="search" name="q" class="form-control" aria-label="Search all perfumes"
+                placeholder="Search perfumes...">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
     </div>
 
-</nav>
+</header>
+
+<!-- Phone menu. It sits outside the header so it opens above the page. -->
+<div class="offcanvas offcanvas-start mobile-menu" id="mobile-menu" tabindex="-1" aria-labelledby="mobile-menu-title">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="mobile-menu-title">Menu</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
+
+    <nav class="offcanvas-body" aria-label="Mobile">
+        <a class="mobile-menu__link" href="{% url 'perfumes:all_products' %}">All Perfumes</a>
+        {% for category in nav_categories %}
+        <a class="mobile-menu__link"
+            href="{% url 'perfumes:products_by_category' category.id %}">{{ category.name }}</a>
+        {% endfor %}
+    </nav>
+</div>

@@ -27,13 +27,21 @@
 
 <body>
 
-    {% include 'header.html' %}
+    <a class="skip-link visually-hidden-focusable" href="#content">Skip to content</a>
+
+    {% include 'utility-bar.html' %}
 
     {% include 'navbar.html' %}
 
-    {% include 'top-navbar.html' %}
+    <main id="content" tabindex="-1">
+        {% if messages %}
+        <div class="container pt-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
 
-    <main>
         {% block content %}
         {% endblock content %}
     </main>
