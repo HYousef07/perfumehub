@@ -1,0 +1,35 @@
+<dl class="totals">
+    <div>
+        <dt>Subtotal</dt>
+        <dd>€{{ subtotal|floatformat:2 }}</dd>
+    </div>
+
+    {% if selected_voucher %}
+    <div class="text-success">
+        <dt>Voucher {{ selected_voucher.code }} ({{ selected_voucher.discount_amount }}%)</dt>
+        <dd>-€{{ discount|floatformat:2 }}</dd>
+    </div>
+    {% endif %}
+
+    <div>
+        <dt>Delivery</dt>
+        <dd>{% if delivery_fee %}€{{ delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</dd>
+    </div>
+
+    <div class="totals__total">
+        <dt>Total</dt>
+        <dd>€{{ total|floatformat:2 }}</dd>
+    </div>
+</dl>
+
+<div class="delivery">
+    <p class="mb-2" id="delivery-text">
+        {% if free_delivery_remaining %}
+        Spend €{{ free_delivery_remaining|floatformat:2 }} more for free delivery
+        {% else %}
+        You have free delivery
+        {% endif %}
+    </p>
+    <progress class="delivery__bar" max="100" value="{{ free_delivery_percent }}"
+        aria-labelledby="delivery-text"></progress>
+</div>

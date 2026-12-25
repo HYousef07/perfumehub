@@ -3,13 +3,29 @@
 {% block title %}User Profile{% endblock title %}
 
 {% block content %}
+<div class="container py-5">
+    <div class="card auth-card">
 
-<h1>Your Profile</h1>
+        <h1 class="h2 text-center mb-4">Your Profile</h1>
 
-Date Of Birth: {{ user.profile.date_of_birth }}
+        <dl class="totals">
+            <div>
+                <dt>Username</dt>
+                <dd>{{ user.username }}</dd>
+            </div>
+            <div>
+                <dt>Date of birth</dt>
+                <dd>{{ user.profile.date_of_birth|date:"d M Y"|default:"Not set" }}</dd>
+            </div>
+            <div>
+                <dt>Favourite perfume</dt>
+                <dd>{{ user.profile.fav_perfume|default:"Not set" }}</dd>
+            </div>
+        </dl>
 
-<br />
+        <a class="btn btn-primary w-100 mt-3" href="{% url 'accounts:edit_profile' user.profile.pk %}">Edit Profile</a>
+        <a class="btn btn-link mt-2" href="{% url 'orders:order_history' %}">Order History</a>
 
-Favourite Author: {{ user.profile.fav_author }}
-
+    </div>
+</div>
 {% endblock content %}

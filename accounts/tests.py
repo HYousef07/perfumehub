@@ -35,13 +35,13 @@ class ProfileModelTest(TestCase):
 
         self.profile = self.user.profile
         self.profile.date_of_birth = '2001-12-12'
-        self.profile.fav_author = 'Archer'
+        self.profile.fav_perfume = 'Sauvage'
         self.profile.save()
 
     def test_profile_creation(self):
         self.assertEqual(self.profile.user, self.user)
         self.assertEqual(str(self.profile.date_of_birth), '2001-12-12')
-        self.assertEqual(self.profile.fav_author, 'Archer')
+        self.assertEqual(self.profile.fav_perfume, 'Sauvage')
 
     def test_profile_str_representation(self):
         self.assertEqual(str(self.profile), 'testuser')
@@ -57,7 +57,7 @@ class ProfileViewsTest(TestCase):
 
         self.profile = self.user.profile
         self.profile.date_of_birth = '2001-12-12'
-        self.profile.fav_author = 'Archer'
+        self.profile.fav_perfume = 'Sauvage'
         self.profile.save()
 
     def test_profile_page(self):
@@ -229,7 +229,7 @@ class ProfileAccessTests(TestCase):
             reverse('accounts:edit_profile', args=[self.profile.pk]),
             {
                 'date_of_birth': '2002-05-10',
-                'fav_author': 'Test Author',
+                'fav_perfume': 'Test Perfume',
             }
         )
 
@@ -237,4 +237,4 @@ class ProfileAccessTests(TestCase):
 
         self.profile.refresh_from_db()
         self.assertEqual(str(self.profile.date_of_birth), '2002-05-10')
-        self.assertEqual(self.profile.fav_author, 'Test Author')
+        self.assertEqual(self.profile.fav_perfume, 'Test Perfume')

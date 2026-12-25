@@ -136,6 +136,12 @@ DEFAULT_FROM_EMAIL = 'noreply@scently.com'
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
 
+# Orders of this amount or more (in euro) get free delivery
+FREE_DELIVERY_THRESHOLD = 50
+
+# Delivery cost in euro for orders below the free delivery amount
+DELIVERY_FEE = '4.99'
+
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 

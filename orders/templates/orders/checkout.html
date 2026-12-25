@@ -5,15 +5,15 @@ Checkout - Scently
 {% endblock %}
 
 {% block content %}
-<div class="container my-5">
+<div class="container py-5">
 
     <h1 class="text-center mb-4">Checkout</h1>
 
-    <div class="row">
+    <div class="row g-4">
 
-        <div class="col-md-7">
+        <div class="col-lg-7">
 
-            <form method="post">
+            <form method="post" id="checkout-form">
                 {% csrf_token %}
 
                 {% for error in form.non_field_errors %}
@@ -51,81 +51,67 @@ Checkout - Scently
                     <div class="col-12">{% include "includes/field.html" with field=form.shipping_country %}</div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
-                    Place Order
-                </button>
+                <div class="d-flex flex-wrap gap-3 mt-3">
+                    <button type="submit" class="btn btn-primary" id="place-order">
+                        <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                        <span id="place-order-text">Place Order</span>
+                    </button>
 
-                <a href="{% url 'cart:cart_detail' %}" class="btn btn-secondary">
-                    Return to Cart
-                </a>
+                    <a href="{% url 'cart:cart_detail' %}" class="btn btn-outline-secondary">Return to Cart</a>
+                </div>
 
             </form>
 
         </div>
 
-        <div class="col-md-5">
+        <div class="col-lg-5">
+            <div class="card summary-card">
 
-            <form method="post" class="mb-3">
-                {% csrf_token %}
+                <h2 class="h4 mb-3">Order Summary</h2>
 
-                <label class="form-label" for="voucher-code">Voucher code</label>
-                <div class="input-group">
-                    <input type="text" id="voucher-code" name="voucher_code" class="form-control" placeholder="Enter voucher code"
-                        required>
-
-                    <button type="submit" name="apply_voucher" class="btn btn-outline-primary">
-                        Apply Voucher
-                    </button>
-                </div>
-            </form>
-
-            <h2 class="h4">Order Summary</h2>
-
-            <table class="table table-bordered">
-                <thead>
-                    <tr>
-                        <th>Perfume</th>
-                        <th>Quantity</th>
-                        <th>Subtotal</th>
-                    </tr>
-                </thead>
-
-                <tbody>
+                <ul class="list-unstyled summary-items">
                     {% for item in cart_items %}
-                    <tr>
-                        <td>{{ item.perfume.name }}</td>
-                        <td>{{ item.quantity }}</td>
-                        <td>€{{ item.sub_total|floatformat:2 }}</td>
-                    </tr>
+                    <li>
+                        <span>{{ item.perfume.name }} × {{ item.quantity }}</span>
+                        <span>€{{ item.sub_total|floatformat:2 }}</span>
+                    </li>
                     {% endfor %}
-                </tbody>
-            </table>
+                </ul>
 
+                {% include "cart/totals.html" %}
 
-            <div class="text-end">
-
-                <p>
-                    Subtotal: €{{ subtotal|floatformat:2 }}
-                </p>
-
-                {% if selected_voucher %}
-                <p class="text-success">
-                    Voucher {{ selected_voucher.code }}
-                    ({{ selected_voucher.discount_amount }}%):
-                    -€{{ discount|floatformat:2 }}
-                </p>
-                {% endif %}
-
-                <h4>
-                    Total: €{{ total|floatformat:2 }}
-                </h4>
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <label class="form-label" for="voucher-code">Voucher code</label>
+                    <div class="input-group">
+                        <input type="text" id="voucher-code" name="voucher_code" class="form-control" required>
+                        <button type="submit" name="apply_voucher" class="btn btn-outline-primary">Apply</button>
+                    </div>
+                </form>
 
             </div>
-
-
         </div>
 
     </div>
 
 </div>
+
+<script>
+    const placeOrder = document.getElementById('place-order');
+
+    function setPlacingOrder(isPlacing) {
+        placeOrder.disabled = isPlacing;
+        placeOrder.querySelector('.spinner-border').classList.toggle('d-none', !isPlacing);
+        document.getElementById('place-order-text').textContent = isPlacing ? 'Placing order' : 'Place Order';
+    }
+
+    document.getElementById('checkout-form').addEventListener('submit', function () {
+        setPlacingOrder(true);
+    });
+
+    // Make the button work again when someone comes back from the payment page
+    window.addEventListener('pageshow', function () {
+        setPlacingOrder(false);
+    });
+</script>
 {% endblock %}

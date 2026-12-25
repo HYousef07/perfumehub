@@ -21,7 +21,7 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ['date_of_birth', 'fav_author']
+        fields = ['date_of_birth', 'fav_perfume']
 
         widgets = {
             'date_of_birth': forms.DateInput(
@@ -31,5 +31,5 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
         }
 
         labels = {
-            'fav_author': 'Favourite author',
+            'fav_perfume': 'Favourite perfume',
         }

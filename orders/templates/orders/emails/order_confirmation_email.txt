@@ -11,6 +11,7 @@ Order Details:
 - {{ item.perfume_name }} x {{ item.quantity }} — €{{ item.sub_total }}
 {% endfor %}
 
+Delivery: {% if order.delivery_fee %}€{{ order.delivery_fee }}{% else %}Free{% endif %}
 Total Paid: €{{ order.total }}
 
 Shipping Address:

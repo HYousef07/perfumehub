@@ -9,119 +9,87 @@ Shopping Cart - Scently
 {% endblock %}
 
 {% block content %}
-<div class="container my-4">
+<div class="container py-5">
 
-    <h1 class="text-center mb-4">Your Shopping Cart</h1>
+    <h1 class="text-center mb-5">Your Shopping Cart</h1>
 
     {% if cart_items %}
+    <div class="row g-4">
 
-    <div class="table-responsive">
-        <table class="table table-bordered text-center align-middle">
-            <thead>
-                <tr>
-                    <th>Perfume</th>
-                    <th>Brand</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
+        <!-- Perfumes in the cart -->
+        <div class="col-lg-8">
+            <ul class="list-unstyled mb-4">
                 {% for cart_item in cart_items %}
-                <tr>
-                    <td>
-                        <a href="{{ cart_item.perfume.get_absolute_url }}">
-                            {{ cart_item.perfume.name }}
-                        </a>
-                    </td>
+                {% with perfume=cart_item.perfume %}
+                <li class="cart-row">
 
-                    <td>{{ cart_item.perfume.brand.name }}</td>
+                    <div class="cart-row__image">
+                        {% if perfume.image %}
+                        <img src="{{ perfume.image.url }}" alt="">
+                        {% endif %}
+                    </div>
 
-                    <td>€{{ cart_item.perfume.price|floatformat:2 }}</td>
+                    <div class="cart-row__info">
+                        <p class="text-label mb-1">{{ perfume.brand.name }}</p>
+                        <h2 class="cart-row__name">
+                            <a href="{{ perfume.get_absolute_url }}">{{ perfume.name }}</a>
+                        </h2>
+                        <p class="small text-muted mb-0">
+                            {{ perfume.size_ml }}ml · €{{ perfume.price|floatformat:2 }}
+                        </p>
+                    </div>
 
-                    <td>
-                        <div class="d-flex justify-content-center align-items-center gap-2">
-
-                            <form action="{% url 'cart:cart_remove' cart_item.perfume.id %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-secondary btn-sm"
-                                    aria-label="Decrease quantity">
-                                    −
-                                </button>
-                            </form>
-
-                            <span>{{ cart_item.quantity }}</span>
-
-                            <form action="{% url 'cart:add_cart' cart_item.perfume.id %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-secondary btn-sm"
-                                    aria-label="Increase quantity">
-                                    +
-                                </button>
-                            </form>
-
-                        </div>
-                    </td>
-
-                    <td>€{{ cart_item.sub_total|floatformat:2 }}</td>
-
-                    <td>
-                        <form action="{% url 'cart:full_remove' cart_item.perfume.id %}" method="post">
+                    <div class="cart-row__quantity">
+                        <form action="{% url 'cart:cart_remove' perfume.id %}" method="post">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                Remove
-                            </button>
+                            <button type="submit" class="quantity-button"
+                                aria-label="One less {{ perfume.name }}">−</button>
                         </form>
-                    </td>
-                </tr>
+
+                        <span><span class="visually-hidden">Quantity: </span>{{ cart_item.quantity }}</span>
+
+                        <form action="{% url 'cart:add_cart' perfume.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="quantity-button"
+                                aria-label="One more {{ perfume.name }}">+</button>
+                        </form>
+                    </div>
+
+                    <p class="cart-row__subtotal">€{{ cart_item.sub_total|floatformat:2 }}</p>
+
+                    <form class="cart-row__remove" action="{% url 'cart:full_remove' perfume.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm px-0 text-danger">
+                            Remove<span class="visually-hidden"> {{ perfume.name }}</span>
+                        </button>
+                    </form>
+
+                </li>
+                {% endwith %}
                 {% endfor %}
-            </tbody>
-        </table>
-    </div>
+            </ul>
 
+            <a href="{% url 'perfumes:all_products' %}" class="btn btn-outline-secondary">Continue Shopping</a>
+        </div>
 
-    <div class="text-end mt-3">
-
-        <p>
-            Subtotal: €{{ subtotal|floatformat:2 }}
-        </p>
-
-        {% if selected_voucher %}
-        <p class="text-success">
-            Voucher {{ selected_voucher.code }}
-            ({{ selected_voucher.discount_amount }}%):
-            -€{{ discount|floatformat:2 }}
-        </p>
-        {% endif %}
-
-        <h4>
-            Total: €{{ total|floatformat:2 }}
-        </h4>
-
-        <a href="{% url 'orders:checkout' %}" class="btn btn-primary mt-2">
-            <i class="fas fa-lock me-1"></i>
-            Proceed to Checkout
-        </a>
+        <!-- Summary -->
+        <div class="col-lg-4">
+            <div class="card summary-card">
+                <h2 class="h4 mb-3">Order Summary</h2>
+                {% include "cart/totals.html" %}
+                <a href="{% url 'orders:checkout' %}" class="btn btn-primary w-100 mt-4">Proceed to Checkout</a>
+            </div>
+        </div>
 
     </div>
-
 
     {% else %}
-
-    <div class="text-center">
-        <h3>Your shopping cart is empty.</h3>
-        <p>Browse our perfume collection to find your favourite fragrance.</p>
+    <div class="text-center py-5">
+        <h2>Your shopping cart is empty.</h2>
+        <p class="text-muted">Browse our perfume collection to find your favourite fragrance.</p>
+        <a href="{% url 'perfumes:all_products' %}" class="btn btn-primary mt-2">Shop Perfumes</a>
     </div>
-
     {% endif %}
-
-    <div class="text-center mt-4">
-        <a href="{% url 'perfumes:all_products' %}" class="btn btn-secondary">
-            Continue Shopping
-        </a>
-    </div>
 
 </div>
 {% endblock %}

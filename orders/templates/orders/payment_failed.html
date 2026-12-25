@@ -5,24 +5,16 @@ Payment Unsuccessful - Scently
 {% endblock %}
 
 {% block content %}
-<div class="container my-5 text-center">
+<div class="container py-5">
+    <div class="card summary-card narrow text-center">
+        <h1 class="mb-3">Payment Unsuccessful</h1>
+        <p>Your payment was not completed.</p>
+        <p class="text-muted">Your order has not been paid for. You can return to checkout and try again.</p>
 
-    <h1 class="text-danger mb-3">Payment Unsuccessful</h1>
-
-    <p>Your payment was not completed.</p>
-
-    <p>
-        Your order has not been paid for.
-        You can return to checkout and try again.
-    </p>
-
-    <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary mt-3">
-        Return to Cart
-    </a>
-
-    <a href="{% url 'perfumes:all_products' %}" class="btn btn-outline-secondary mt-3">
-        Continue Shopping
-    </a>
-
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+            <a href="{% url 'cart:cart_detail' %}" class="btn btn-primary">Return to Cart</a>
+            <a href="{% url 'perfumes:all_products' %}" class="btn btn-outline-secondary">Continue Shopping</a>
+        </div>
+    </div>
 </div>
 {% endblock %}

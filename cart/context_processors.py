@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import Cart, CartItem
 
 def cart_item_count(request):
@@ -14,4 +16,7 @@ def cart_item_count(request):
             count = sum(item.quantity for item in cart_items)
         except Cart.DoesNotExist:
             pass
-    return {'cart_item_count': count}
+    return {
+        'cart_item_count': count,
+        'free_delivery_threshold': settings.FREE_DELIVERY_THRESHOLD,
+    }
