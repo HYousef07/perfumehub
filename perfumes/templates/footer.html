@@ -1,24 +1,43 @@
-<footer class="bg-dark text-white mt-5">
+{% load nav %}
+{% get_categories as footer_categories %}
 
-    <div class="container py-4">
+<footer class="site-footer">
+    <div class="container">
 
-        <div class="row">
+        <div class="row g-4">
 
-            <div class="col-md-6">
-                <h5>Scently</h5>
-                <p>
-                    Discover your perfect fragrance.
-                </p>
+            <div class="col-12 col-md-6">
+                <p class="site-footer__brand">Scently</p>
+                <p class="text-muted mb-0">Discover your perfect fragrance.</p>
             </div>
 
-            <div class="col-md-6 text-md-end">
-                <p class="mb-0">
-                    &copy; 2026 Scently
-                </p>
-            </div>
+            <nav class="col-6 col-md-3" aria-labelledby="footer-shop">
+                <h2 class="text-label" id="footer-shop">Shop</h2>
+                <ul class="list-unstyled mb-0">
+                    <li><a href="{% url 'perfumes:all_products' %}">All Perfumes</a></li>
+                    {% for category in footer_categories %}
+                    <li><a href="{% url 'perfumes:products_by_category' category.id %}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+
+            <nav class="col-6 col-md-3" aria-labelledby="footer-account">
+                <h2 class="text-label" id="footer-account">Account</h2>
+                <ul class="list-unstyled mb-0">
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'accounts:show_profile' user.profile.pk %}">Profile</a></li>
+                    <li><a href="{% url 'orders:order_history' %}">Order History</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login' %}">Sign In</a></li>
+                    <li><a href="{% url 'accounts:signup' %}">Sign Up</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'cart:cart_detail' %}">Cart</a></li>
+                </ul>
+            </nav>
 
         </div>
 
-    </div>
+        <p class="site-footer__copyright">&copy; 2026 Scently</p>
 
+    </div>
 </footer>
