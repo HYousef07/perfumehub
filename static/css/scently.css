@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Scently: design foundations (KAN-75)
+   Noir & Gold theme on top of Bootstrap 5.3 (dark colour mode).
+   Load after bootstrap.min.css. Sections:
+   1. Tokens  2. Bootstrap overrides  3. Base  4. Buttons  5. Forms
+   6. Cards, tables, dropdowns, alerts  7. Filter drawer  8. Utilities
+   9. Motion and reduced motion
+   ========================================================================== */
+
+/* 1. Tokens --------------------------------------------------------------- */
+:root {
+    /* Colour */
+    --onyx: #0B0B0C;          /* page background */
+    --obsidian: #141416;      /* cards, bands, image backgrounds */
+    --night: #08080A;         /* footer */
+    --hairline: #2A2722;      /* borders, dividers */
+    --field-border: #3A362F;  /* input borders */
+    --ivory: #F4EFE6;         /* headings, body text */
+    --smoke: #A39E94;         /* secondary text */
+    --ash: #8E887F;           /* small print; lowest grey that passes AA on onyx */
+    --gold: #C9A45C;          /* primary actions, sale prices, eyebrows */
+    --gold-light: #E3C887;    /* hover, focus ring */
+    --gold-deep: #9C7A3A;     /* gold on light backgrounds only */
+    --danger: #E07A6E;        /* muted red that passes AA on onyx */
+    --success: #7FBF9A;
+
+    /* Type */
+    --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --text-xs: 0.8125rem;  /* 13px */
+    --text-sm: 0.875rem;   /* 14px */
+    --text-md: 1rem;       /* 16px */
+    --text-lg: 1.25rem;    /* 20px */
+    --text-xl: 1.5625rem;  /* 25px */
+    --text-2xl: 1.9375rem; /* 31px */
+    --text-3xl: 2.4375rem; /* 39px */
+    --text-4xl: 3.0625rem; /* 49px */
+    --tracking-label: 0.14em;
+    --tracking-wide: 0.3em;
+
+    /* Spacing (4px base) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+    --space-9: 96px;
+
+    /* Shape: one radius everywhere, circles for icon buttons and badges */
+    --radius: 2px;
+    --radius-round: 50%;
+
+    /* Motion */
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 400ms;
+    --ease-out: cubic-bezier(.2, .8, .2, 1);
+
+    /* Layout */
+    --container-max: 1280px;
+    --tap-target: 44px;
+}
+
+/* 2. Bootstrap overrides (dark colour mode, set on <html data-bs-theme="dark">) */
+:root,
+[data-bs-theme="dark"] {
+    --bs-body-font-family: var(--font-body);
+    --bs-body-font-size: 1rem;
+    --bs-body-line-height: 1.6;
+    --bs-body-bg: var(--onyx);
+    --bs-body-bg-rgb: 11, 11, 12;
+    --bs-body-color: var(--ivory);
+    --bs-body-color-rgb: 244, 239, 230;
+    --bs-emphasis-color: var(--ivory);
+    --bs-emphasis-color-rgb: 244, 239, 230;
+    --bs-heading-color: var(--ivory);
+    --bs-secondary-color: var(--smoke);
+    --bs-secondary-color-rgb: 163, 158, 148;
+    --bs-secondary-bg: var(--obsidian);
+    --bs-secondary-bg-rgb: 20, 20, 22;
+    --bs-tertiary-color: var(--ash);
+    --bs-tertiary-bg: var(--obsidian);
+    --bs-tertiary-bg-rgb: 20, 20, 22;
+
+    --bs-primary: var(--gold);
+    --bs-primary-rgb: 201, 164, 92;
+    --bs-primary-text-emphasis: var(--gold-light);
+    --bs-primary-bg-subtle: #2A2418;
+    --bs-primary-border-subtle: #5C4B2A;
+
+    --bs-link-color: var(--gold);
+    --bs-link-color-rgb: 201, 164, 92;
+    --bs-link-hover-color: var(--gold-light);
+    --bs-link-hover-color-rgb: 227, 200, 135;
+    --bs-link-decoration: none;
+
+    --bs-border-color: var(--hairline);
+    --bs-border-color-translucent: var(--hairline);
+
+    --bs-border-radius: var(--radius);
+    --bs-border-radius-sm: var(--radius);
+    --bs-border-radius-lg: var(--radius);
+    --bs-border-radius-xl: var(--radius);
+    --bs-border-radius-xxl: var(--radius);
+
+    --bs-focus-ring-color: rgba(227, 200, 135, .5);
+    --bs-danger: var(--danger);
+    --bs-danger-rgb: 224, 122, 110;
+    --bs-success: var(--success);
+    --bs-success-rgb: 127, 191, 154;
+}
+
+/* Background utilities used by the current header and footer templates */
+.bg-light { background-color: var(--obsidian) !important; }
+.bg-dark { background-color: var(--night) !important; }
+.text-muted { color: var(--smoke) !important; }
+
+/* 3. Base ------------------------------------------------------------------ */
+body {
+    background-color: var(--onyx);
+    color: var(--ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .h1, .h2, .h3,
+.navbar-brand {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+}
+
+h1, .h1 { font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl)); }
+h2, .h2 { font-size: clamp(var(--text-xl), 3vw, var(--text-2xl)); }
+h3, .h3 { font-size: var(--text-xl); }
+
+h4, h5, h6, .h4, .h5, .h6 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+h4, .h4 { font-size: var(--text-lg); }
+h5, .h5 { font-size: var(--text-md); }
+
+.navbar-brand {
+    font-weight: 500;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+}
+
+a {
+    color: var(--gold);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+}
+
+a:hover { color: var(--gold-light); }
+
+del { color: var(--ash); }
+
+hr {
+    border-color: var(--hairline);
+    opacity: 1;
+}
+
+/* Visible focus on everything that can be tabbed to */
+:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.container { max-width: var(--container-max); }
+
+/* Prices line up in columns */
+.price, td, th { font-variant-numeric: tabular-nums; }
+
+/* 4. Buttons --------------------------------------------------------------- */
+.btn {
+    --bs-btn-font-family: var(--font-body);
+    --bs-btn-font-weight: 600;
+    --bs-btn-font-size: var(--text-xs);
+    --bs-btn-padding-x: 1.75rem;
+    --bs-btn-padding-y: 0.75rem;
+    --bs-btn-border-radius: var(--radius);
+    min-height: var(--tap-target);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.875rem;
+    --bs-btn-padding-y: 0.375rem;
+    --bs-btn-font-size: 0.75rem;
+    min-height: 36px;
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* Primary: gold fill, onyx text. Also used for .btn-dark (Apply filters, All filters). */
+.btn-primary,
+.btn-dark {
+    --bs-btn-color: var(--onyx);
+    --bs-btn-bg: var(--gold);
+    --bs-btn-border-color: var(--gold);
+    --bs-btn-hover-color: var(--onyx);
+    --bs-btn-hover-bg: var(--gold-light);
+    --bs-btn-hover-border-color: var(--gold-light);
+    --bs-btn-active-color: var(--onyx);
+    --bs-btn-active-bg: var(--gold-light);
+    --bs-btn-active-border-color: var(--gold-light);
+    --bs-btn-disabled-color: var(--onyx);
+    --bs-btn-disabled-bg: var(--gold);
+    --bs-btn-disabled-border-color: var(--gold);
+}
+
+/* Secondary: gold outline that fills on hover */
+.btn-outline-primary,
+.btn-secondary {
+    --bs-btn-color: var(--gold);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--gold);
+    --bs-btn-hover-color: var(--onyx);
+    --bs-btn-hover-bg: var(--gold);
+    --bs-btn-hover-border-color: var(--gold);
+    --bs-btn-active-color: var(--onyx);
+    --bs-btn-active-bg: var(--gold);
+    --bs-btn-active-border-color: var(--gold);
+    --bs-btn-disabled-color: var(--gold);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--gold);
+}
+
+/* Quiet: hairline outline in ivory (pagination, quantity steppers, Clear all) */
+.btn-outline-secondary {
+    --bs-btn-color: var(--ivory);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--field-border);
+    --bs-btn-hover-color: var(--ivory);
+    --bs-btn-hover-bg: var(--obsidian);
+    --bs-btn-hover-border-color: var(--smoke);
+    --bs-btn-active-color: var(--ivory);
+    --bs-btn-active-bg: var(--obsidian);
+    --bs-btn-active-border-color: var(--smoke);
+}
+
+/* Destructive: muted, never the loudest thing on the page */
+.btn-danger {
+    --bs-btn-color: var(--danger);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: var(--onyx);
+    --bs-btn-hover-bg: var(--danger);
+    --bs-btn-hover-border-color: var(--danger);
+    --bs-btn-active-color: var(--onyx);
+    --bs-btn-active-bg: var(--danger);
+    --bs-btn-active-border-color: var(--danger);
+}
+
+.btn-close { border-radius: var(--radius-round); }
+
+/* 5. Forms ----------------------------------------------------------------- */
+.form-control,
+.form-select {
+    min-height: var(--tap-target);
+    background-color: var(--onyx);
+    border-color: var(--field-border);
+    color: var(--ivory);
+    border-radius: var(--radius);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--onyx);
+    border-color: var(--gold);
+    color: var(--ivory);
+}
+
+.form-control::placeholder { color: var(--ash); }
+
+.form-label,
+label {
+    color: var(--smoke);
+    font-size: var(--text-sm);
+}
+
+.form-check-input {
+    background-color: var(--onyx);
+    border-color: var(--field-border);
+}
+
+.form-check-input:checked {
+    background-color: var(--gold);
+    border-color: var(--gold);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+    accent-color: var(--gold);
+}
+
+.invalid-feedback,
+.text-danger { color: var(--danger) !important; }
+
+/* 6. Cards, tables, dropdowns, alerts, badges ----------------------------- */
+.card {
+    --bs-card-bg: var(--obsidian);
+    --bs-card-border-color: var(--hairline);
+    --bs-card-border-radius: var(--radius);
+    --bs-card-inner-border-radius: var(--radius);
+    --bs-card-color: var(--ivory);
+}
+
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ivory);
+    --bs-table-border-color: var(--hairline);
+}
+
+.table > thead th {
+    color: var(--smoke);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--obsidian);
+    --bs-dropdown-border-color: var(--hairline);
+    --bs-dropdown-border-radius: var(--radius);
+    --bs-dropdown-link-color: var(--ivory);
+    --bs-dropdown-link-hover-bg: #1E1D21;
+    --bs-dropdown-link-hover-color: var(--ivory);
+    --bs-dropdown-link-active-bg: var(--gold);
+    --bs-dropdown-link-active-color: var(--onyx);
+    --bs-dropdown-divider-bg: var(--hairline);
+}
+
+.alert {
+    --bs-alert-border-radius: var(--radius);
+    background-color: var(--obsidian);
+    border-color: var(--hairline);
+    color: var(--ivory);
+}
+
+.alert-success { color: var(--success); }
+.alert-danger,
+.alert-error { color: var(--danger); }
+
+.badge {
+    border-radius: 999px;
+    color: var(--onyx);
+}
+
+.badge.bg-primary { background-color: var(--gold) !important; }
+
+/* 7. Filter drawer (moved from perfumes/category.html) --------------------- */
+.filter-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--dur-slow) ease, visibility var(--dur-slow) ease;
+}
+
+.filter-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 400px;
+    max-width: 90%;
+    height: 100%;
+    background: var(--obsidian);
+    border-left: 1px solid var(--hairline);
+    padding: var(--space-5);
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.filter-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.filter-overlay.open .filter-sidebar {
+    transform: translateX(0);
+}
+
+.filter-section {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--hairline);
+}
+
+.filter-section label {
+    display: block;
+    margin: var(--space-2) 0;
+}
+
+.filter-sidebar input[type="range"],
+.filter-sidebar input[type="number"] {
+    width: 100%;
+}
+
+.filter-actions {
+    position: sticky;
+    bottom: calc(var(--space-5) * -1);
+    background: var(--obsidian);
+    padding: 15px 0;
+}
+
+.filter-actions button,
+.filter-actions a {
+    width: 100%;
+    margin-bottom: var(--space-2);
+}
+
+@media (max-width: 480px) {
+    .filter-sidebar {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* 8. Utilities ------------------------------------------------------------- */
+.font-display { font-family: var(--font-display); }
+
+.text-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--gold);
+}
+
+.text-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--smoke);
+}
+
+.text-gold { color: var(--gold) !important; }
+
+.section { padding-block: var(--space-8); }
+
+@media (min-width: 992px) {
+    .section { padding-block: var(--space-9); }
+}
+
+/* 9. Motion and reduced motion -------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
