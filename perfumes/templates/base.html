@@ -19,6 +19,8 @@
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Inter:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="{% static 'css/scently.css' %}">
+    <link rel="stylesheet" href="{% static 'css/motion.css' %}">
+    <script src="{% static 'js/motion.js' %}" defer></script>
     <link rel="icon" href="{% static 'images/scently-favicon.svg' %}" type="image/svg+xml">
     <link rel="icon" href="{% static 'images/favicon-32.png' %}" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
@@ -47,6 +49,9 @@
     </main>
 
     {% include 'footer.html' %}
+
+    <!-- Read out by screen readers when something is added to the cart -->
+    <p class="visually-hidden" id="cart-status" role="status"></p>
 
     <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">

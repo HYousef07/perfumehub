@@ -1,6 +1,7 @@
 
 from decimal import Decimal
 
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils import timezone
@@ -35,6 +36,15 @@ def add_cart(request, perfume_id):
     if not created:
         cart_item.quantity += 1
         cart_item.save()
+
+    # The Add to Cart button asks for JSON so the page doesn't have to reload
+    if request.headers.get('Accept') == 'application/json':
+        cart_items = CartItem.objects.filter(cart=cart, active=True)
+
+        return JsonResponse({
+            'message': f'{perfume.name} added to cart',
+            'cart_item_count': sum(item.quantity for item in cart_items),
+        })
 
     return redirect('cart:cart_detail')
 
