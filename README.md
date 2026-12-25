@@ -63,7 +63,7 @@ env\Scripts\activate
 # macOS / Linux
 source env/bin/activate
 
-pip install django pillow django-imagekit stripe
+pip install -r requirements.txt
 ```
 
 Set your environment variables. Use Stripe **test** keys from your Stripe dashboard:

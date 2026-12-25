@@ -133,3 +133,9 @@ class HomepageTest(TestCase):
         Perfume.objects.all().delete()
 
         self.assertEqual(self.get_home().status_code, 200)
+
+    def test_unknown_page_shows_the_404_page(self):
+        response = self.client.get('/no-such-page/')
+
+        self.assertContains(response, 'Page not found', status_code=404)
+        self.assertTemplateUsed(response, '404.html')
