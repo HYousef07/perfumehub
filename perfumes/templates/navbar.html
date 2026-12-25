@@ -31,7 +31,7 @@
         </div>
 
         <!-- Centre: logo -->
-        <a class="site-nav__logo" href="/">
+        <a class="site-nav__logo" href="{% url 'perfumes:home' %}">
             <img src="{% static 'images/scently-logo-horizontal-on-dark.svg' %}" alt="Scently" width="157" height="40">
         </a>
 
@@ -104,6 +104,7 @@
     </div>
 
     <nav class="offcanvas-body" aria-label="Mobile">
+        <a class="mobile-menu__link" href="{% url 'perfumes:home' %}">Home</a>
         <a class="mobile-menu__link" href="{% url 'perfumes:all_products' %}">All Perfumes</a>
         {% for category in nav_categories %}
         <a class="mobile-menu__link"

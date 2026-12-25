@@ -2,7 +2,8 @@
 from decimal import Decimal, InvalidOperation
 
 from django.core.paginator import Paginator
-from django.db.models import Avg, Q
+from django.db.models import Avg, Q, Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import DetailView
 
@@ -110,6 +111,30 @@ def render_catalogue(request, perfumes, category=None):
         'active_filters': get_active_filters(
             request, brands, categories_selected, minimum, maximum
         ),
+    })
+
+
+def home(request):
+    perfumes = Perfume.objects.select_related('brand')
+
+    # Most bought first, then newest. Only paid orders count as sales.
+    top_perfumes = list(
+        perfumes.annotate(
+            sold=Coalesce(
+                Sum(
+                    'orderitem__quantity',
+                    filter=Q(orderitem__order__payment_status='paid')
+                ),
+                0
+            )
+        ).order_by('-sold', '-id')[:4]
+    )
+
+    return render(request, 'perfumes/home.html', {
+        'featured': perfumes.exclude(image='').order_by('-price', 'id').first(),
+        'top_perfumes': top_perfumes,
+        'has_sales': bool(top_perfumes) and top_perfumes[0].sold > 0,
+        'categories': Category.objects.order_by('id')[:4],
     })
 
 

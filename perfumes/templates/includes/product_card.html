@@ -1,0 +1,28 @@
+{# heading: the heading tag for the name. Leave it out to use h2. #}
+<article class="product-card">
+
+    <div class="product-media">
+        {% if perfume.image %}
+        <img src="{{ perfume.image.url }}" alt="" loading="lazy">
+        {% endif %}
+    </div>
+
+    <div class="product-card__body">
+        <p class="text-label mb-1">{{ perfume.brand.name }}</p>
+
+        <{{ heading|default:"h2" }} class="product-card__name">
+            <a class="stretched-link" href="{{ perfume.get_absolute_url }}">{{ perfume.name }}</a>
+        </{{ heading|default:"h2" }}>
+
+        <p class="price-row">
+            <span class="price">€{{ perfume.price }}</span>
+            {% if perfume.rrp and perfume.rrp > perfume.price %}
+            <del><span class="visually-hidden">Was </span>€{{ perfume.rrp }}</del>
+            <span class="sale-tag">Sale</span>
+            {% endif %}
+        </p>
+
+        <p class="small text-muted mb-0">{{ perfume.size_ml }}ml</p>
+    </div>
+
+</article>
