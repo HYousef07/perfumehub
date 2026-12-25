@@ -56,9 +56,9 @@ class StyledFormsTest(TestCase):
 
         response = self.client.post(
             reverse('accounts:edit_profile', args=[self.other_user.profile.pk]),
-            {'fav_author': 'Changed'}
+            {'fav_perfume': 'Changed'}
         )
 
         self.assertEqual(response.status_code, 404)
         self.other_user.profile.refresh_from_db()
-        self.assertEqual(self.other_user.profile.fav_author, '')
+        self.assertEqual(self.other_user.profile.fav_perfume, '')

@@ -8,6 +8,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
+from cart.delivery import get_delivery_progress
 from cart.models import Cart, CartItem
 from cart.views import _cart_id
 
@@ -198,9 +199,11 @@ def checkout(request):
         {
             'form': form,
             'cart_items': cart_items,
+            'subtotal': subtotal,
             'total': total,
             'discount': discount,
             'selected_voucher': selected_voucher,
+            **get_delivery_progress(total),
         }
     )
 

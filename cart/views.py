@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 
+from .delivery import get_delivery_progress
 from .models import Cart, CartItem
 from perfumes.models import Perfume
 from vouchers.models import Voucher
@@ -50,7 +51,7 @@ def cart_detail(request):
         cart_items = CartItem.objects.filter(
             cart=cart,
             active=True
-        ).select_related('perfume')
+        ).select_related('perfume__brand')
 
         for cart_item in cart_items:
             subtotal += cart_item.sub_total()
@@ -92,6 +93,7 @@ def cart_detail(request):
             'discount': discount,
             'total': total,
             'selected_voucher': selected_voucher,
+            **get_delivery_progress(total),
         }
     )
 

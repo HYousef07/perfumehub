@@ -1,0 +1,18 @@
+<ul class="list-unstyled summary-items">
+    {% for item in order.items.all %}
+    <li>
+        <span>
+            {{ item.perfume_name }}
+            <span class="d-block small text-muted">{{ item.quantity }} × €{{ item.price|floatformat:2 }}</span>
+        </span>
+        <span>€{{ item.sub_total|floatformat:2 }}</span>
+    </li>
+    {% endfor %}
+</ul>
+
+<dl class="totals">
+    <div class="totals__total">
+        <dt>Total</dt>
+        <dd>€{{ order.total|floatformat:2 }}</dd>
+    </div>
+</dl>

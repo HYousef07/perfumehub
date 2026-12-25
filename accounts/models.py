@@ -15,7 +15,7 @@ class Profile(models.Model):
         related_name='profile'
     )
     date_of_birth = models.DateField(null=True, blank=True)
-    fav_author = models.CharField(max_length=100, blank=True)
+    fav_perfume = models.CharField(max_length=100, blank=True)
 
     def __str__(self):
         return self.user.username
