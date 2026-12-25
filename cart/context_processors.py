@@ -4,12 +4,10 @@ from .models import Cart, CartItem
 
 def cart_item_count(request):
     count = 0
-    cart_id = request.session.get('cart_id', request.session.session_key)
-
-    if cart_id:
+    if request.session.session_key:
         try:
             cart = Cart.objects.get(
-                cart_id=cart_id
+                cart_id=request.session.session_key
             )
             cart_items = CartItem.objects.filter(
                 cart=cart,
