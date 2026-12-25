@@ -6,12 +6,12 @@
 
         <div class="row g-4">
 
-            <div class="col-12 col-md-6">
+            <div class="col-12 col-lg-4">
                 <p class="site-footer__brand">Scently</p>
                 <p class="text-muted mb-0">Discover your perfect fragrance.</p>
             </div>
 
-            <nav class="col-6 col-md-3" aria-labelledby="footer-shop">
+            <nav class="col-6 col-md-3 col-lg-2" aria-labelledby="footer-shop">
                 <h2 class="text-label" id="footer-shop">Shop</h2>
                 <ul class="list-unstyled mb-0">
                     <li><a href="{% url 'perfumes:all_products' %}">All Perfumes</a></li>
@@ -21,7 +21,7 @@
                 </ul>
             </nav>
 
-            <nav class="col-6 col-md-3" aria-labelledby="footer-account">
+            <nav class="col-6 col-md-3 col-lg-2" aria-labelledby="footer-account">
                 <h2 class="text-label" id="footer-account">Account</h2>
                 <ul class="list-unstyled mb-0">
                     {% if user.is_authenticated %}
@@ -34,6 +34,21 @@
                     <li><a href="{% url 'cart:cart_detail' %}">Cart</a></li>
                 </ul>
             </nav>
+
+            <!-- Made-up contact details, for the demo shop only -->
+            <section class="col-12 col-md-6 col-lg-4" aria-labelledby="footer-contact">
+                <h2 class="text-label" id="footer-contact">Contact Us</h2>
+                <ul class="list-unstyled mb-3">
+                    <li><a href="mailto:hello@scently.example">hello@scently.example</a></li>
+                    <li>01 000 0000</li>
+                </ul>
+                <h2 class="text-label">Opening Hours</h2>
+                <ul class="list-unstyled text-muted mb-0">
+                    <li>Monday to Friday, 9am to 6pm</li>
+                    <li>Saturday, 10am to 5pm</li>
+                    <li>Sunday, closed</li>
+                </ul>
+            </section>
 
         </div>
 
