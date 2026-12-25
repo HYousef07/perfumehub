@@ -1,3 +1,4 @@
+import stripe
 from django.test import TestCase
 from django.core import mail
 from django.contrib.auth import get_user_model
@@ -282,6 +283,46 @@ class CheckoutTests(TestCase):
             stripe_args['line_items'][0]['price_data']['currency'],
             'eur'
         )
+        self.assertEqual(stripe_args['allowed_payment_method_types'], ['card'])
+
+        # Stripe's 2026-09-30 API rejects this older name
+        self.assertNotIn('payment_method_types', stripe_args)
+
+    @patch('orders.views.stripe.checkout.Session.create')
+    def test_stripe_problem_shows_a_message_and_keeps_the_cart(
+        self,
+        mock_stripe
+    ):
+        mock_stripe.side_effect = stripe.AuthenticationError('Invalid API Key')
+
+        with self.assertLogs('orders.views', level='ERROR'):
+            response = self.client.post(
+                reverse('orders:checkout'),
+                {
+                    'first_name': 'Test',
+                    'last_name': 'Customer',
+                    'email': 'checkout@test.com',
+                    'phone': '123456789',
+                    'billing_address': '1 Test Street',
+                    'billing_city': 'Dublin',
+                    'billing_postcode': 'D01TEST',
+                    'billing_country': 'Ireland',
+                    'shipping_address': '1 Test Street',
+                    'shipping_city': 'Dublin',
+                    'shipping_postcode': 'D01TEST',
+                    'shipping_country': 'Ireland',
+                },
+                follow=True
+            )
+
+        self.assertRedirects(response, reverse('orders:checkout'))
+        self.assertContains(response, 'You have not been charged')
+        self.assertEqual(len(response.context['cart_items']), 1)
+        self.assertEqual(
+            Order.objects.get(customer=self.user).payment_status,
+            'failed'
+        )
+
 
 class OrderHistoryAndDetailsTests(TestCase):
 

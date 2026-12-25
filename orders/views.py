@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal
 
 import stripe
@@ -21,6 +22,8 @@ from vouchers.models import Voucher
 
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -158,47 +161,61 @@ def checkout(request):
 
             stripe_discounts = []
 
-            if selected_voucher:
-                stripe_coupon = stripe.Coupon.create(
-                    percent_off=float(selected_voucher.discount_amount),
-                    duration='once'
+            try:
+                if selected_voucher:
+                    stripe_coupon = stripe.Coupon.create(
+                        percent_off=float(selected_voucher.discount_amount),
+                        duration='once'
+                    )
+
+                    stripe_discounts.append({
+                        'coupon': stripe_coupon.id
+                    })
+
+                checkout_session = stripe.checkout.Session.create(
+                    allowed_payment_method_types=['card'],
+                    line_items=line_items,
+                    mode='payment',
+                    shipping_options=[{
+                        'shipping_rate_data': {
+                            'type': 'fixed_amount',
+                            'display_name': 'Delivery',
+                            'fixed_amount': {
+                                'amount': int(delivery_fee * 100),
+                                'currency': 'eur',
+                            },
+                        },
+                    }],
+                    discounts=stripe_discounts if stripe_discounts else None,
+                    success_url=(
+                        request.build_absolute_uri(
+                            reverse('orders:payment_success')
+                        ) + '?session_id={CHECKOUT_SESSION_ID}'
+                    ),
+                    cancel_url=request.build_absolute_uri(
+                        reverse(
+                            'orders:payment_cancel',
+                            kwargs={'order_number': order.order_number}
+                        )
+                    ),
+                    client_reference_id=str(order.order_number),
+                    metadata={
+                        'order_number': str(order.order_number),
+                    }
+                )
+            except stripe.StripeError:
+                # Nothing was charged, so let the customer try again
+                logger.exception('Stripe could not start checkout')
+                order.payment_status = 'failed'
+                order.save(update_fields=['payment_status'])
+
+                messages.error(
+                    request,
+                    'We could not start the payment. You have not been charged. '
+                    'Please try again.'
                 )
 
-                stripe_discounts.append({
-                    'coupon': stripe_coupon.id
-                })
-
-            checkout_session = stripe.checkout.Session.create(
-                payment_method_types=['card'],
-                line_items=line_items,
-                mode='payment',
-                shipping_options=[{
-                    'shipping_rate_data': {
-                        'type': 'fixed_amount',
-                        'display_name': 'Delivery',
-                        'fixed_amount': {
-                            'amount': int(delivery_fee * 100),
-                            'currency': 'eur',
-                        },
-                    },
-                }],
-                discounts=stripe_discounts if stripe_discounts else None,
-                success_url=(
-                    request.build_absolute_uri(
-                        reverse('orders:payment_success')
-                    ) + '?session_id={CHECKOUT_SESSION_ID}'
-                ),
-                cancel_url=request.build_absolute_uri(
-                    reverse(
-                        'orders:payment_cancel',
-                        kwargs={'order_number': order.order_number}
-                    )
-                ),
-                client_reference_id=str(order.order_number),
-                metadata={
-                    'order_number': str(order.order_number),
-                }
-            )
+                return redirect('orders:checkout')
 
             order.stripe_session_id = checkout_session.id
             order.save(update_fields=['stripe_session_id'])
