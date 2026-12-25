@@ -8,7 +8,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from cart.delivery import get_delivery_progress
+from cart.delivery import get_delivery_fee, get_delivery_progress
 from cart.models import Cart, CartItem
 from cart.views import _cart_id
 
@@ -73,6 +73,10 @@ def checkout(request):
 
         total = subtotal - discount
 
+    delivery_progress = get_delivery_progress(total)
+    delivery_fee = get_delivery_fee(total)
+    total += delivery_fee
+
     if request.method == 'POST':
 
         if 'apply_voucher' in request.POST:
@@ -122,6 +126,7 @@ def checkout(request):
                     shipping_city=form.cleaned_data['shipping_city'],
                     shipping_postcode=form.cleaned_data['shipping_postcode'],
                     shipping_country=form.cleaned_data['shipping_country'],
+                    delivery_fee=delivery_fee,
                     total=total,
                     payment_status='pending'
                 )
@@ -167,6 +172,16 @@ def checkout(request):
                 payment_method_types=['card'],
                 line_items=line_items,
                 mode='payment',
+                shipping_options=[{
+                    'shipping_rate_data': {
+                        'type': 'fixed_amount',
+                        'display_name': 'Delivery',
+                        'fixed_amount': {
+                            'amount': int(delivery_fee * 100),
+                            'currency': 'eur',
+                        },
+                    },
+                }],
                 discounts=stripe_discounts if stripe_discounts else None,
                 success_url=(
                     request.build_absolute_uri(
@@ -203,7 +218,8 @@ def checkout(request):
             'total': total,
             'discount': discount,
             'selected_voucher': selected_voucher,
-            **get_delivery_progress(total),
+            'delivery_fee': delivery_fee,
+            **delivery_progress,
         }
     )
 

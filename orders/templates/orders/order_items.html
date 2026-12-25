@@ -11,6 +11,11 @@
 </ul>
 
 <dl class="totals">
+    <div>
+        <dt>Delivery</dt>
+        <dd>{% if order.delivery_fee %}€{{ order.delivery_fee|floatformat:2 }}{% else %}Free{% endif %}</dd>
+    </div>
+
     <div class="totals__total">
         <dt>Total</dt>
         <dd>€{{ order.total|floatformat:2 }}</dd>

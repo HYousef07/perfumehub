@@ -5,7 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 
-from .delivery import get_delivery_progress
+from .delivery import get_delivery_fee, get_delivery_progress
 from .models import Cart, CartItem
 from perfumes.models import Perfume
 from vouchers.models import Voucher
@@ -84,6 +84,10 @@ def cart_detail(request):
         except Voucher.DoesNotExist:
             request.session.pop('voucher_id', None)
 
+    delivery_progress = get_delivery_progress(total)
+    delivery_fee = get_delivery_fee(total) if cart_items else Decimal('0.00')
+    total += delivery_fee
+
     return render(
         request,
         'cart/cart.html',
@@ -93,7 +97,8 @@ def cart_detail(request):
             'discount': discount,
             'total': total,
             'selected_voucher': selected_voucher,
-            **get_delivery_progress(total),
+            'delivery_fee': delivery_fee,
+            **delivery_progress,
         }
     )
 
