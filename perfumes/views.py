@@ -2,7 +2,7 @@
 from decimal import Decimal, InvalidOperation
 
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Avg, Q
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import DetailView
 
@@ -98,5 +98,14 @@ class PerfumeDetailView(DetailView):
         context['reviews'] = self.object.reviews.select_related(
             'user'
         ).all()
+
+        context['average_rating'] = self.object.reviews.aggregate(
+            average=Avg('rating')
+        )['average']
+
+        context['has_reviewed'] = (
+            self.request.user.is_authenticated
+            and self.object.reviews.filter(user=self.request.user).exists()
+        )
 
         return context
