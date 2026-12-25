@@ -109,6 +109,8 @@ class HomepageTest(TestCase):
             [chanel, self.perfumes[-1]]
         )
         self.assertContains(response, 'Next perfume')
+        self.assertContains(response, 'js/slideshow.js')
+        self.assertContains(response, 'data-bs-slide-to=', count=len(response.context['slides']))
 
     def test_arrows_are_hidden_with_one_slide(self):
         self.assertNotContains(self.get_home(), 'Next perfume')

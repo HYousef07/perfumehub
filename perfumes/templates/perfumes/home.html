@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Scently - Find Your Signature{% endblock %}
 
@@ -20,9 +21,9 @@
         </div>
     </div>
 
-    <!-- Slideshow. It only moves when someone presses an arrow or swipes. -->
+    <!-- Slideshow. slideshow.js changes the picture every few seconds. -->
     {% if slides %}
-    <div class="carousel slide hero__slides" id="hero-slides" data-bs-interval="false"
+    <div class="carousel slide carousel-fade hero__slides" id="hero-slides" data-bs-interval="false"
         role="region" aria-roledescription="carousel" aria-label="Featured perfumes">
 
         <div class="carousel-inner" aria-live="polite">
@@ -49,6 +50,20 @@
             data-bs-slide="next" aria-label="Next perfume">
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </button>
+
+        <!-- One line per picture, and the pause button -->
+        <div class="hero__controls">
+            <div class="carousel-indicators hero__lines">
+                {% for perfume in slides %}
+                <button type="button" data-bs-target="#hero-slides" data-bs-slide-to="{{ forloop.counter0 }}"
+                    aria-label="Show perfume {{ forloop.counter }}"
+                    {% if forloop.first %}class="active" aria-current="true"{% endif %}></button>
+                {% endfor %}
+            </div>
+            <button type="button" class="hero__pause" id="slideshow-pause" hidden>
+                <i aria-hidden="true"></i>
+            </button>
+        </div>
         {% endif %}
 
     </div>
@@ -134,5 +149,7 @@
         <p class="text-muted mb-0">Card payments through Stripe</p>
     </div>
 </section>
+
+<script src="{% static 'js/slideshow.js' %}" defer></script>
 
 {% endblock %}
