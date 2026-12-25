@@ -1,73 +1,64 @@
 {% extends "base.html" %}
-{% load static %}
 
 {% block title %}Scently - Find Your Signature{% endblock %}
 
 {% block content %}
 
-<!-- Hero -->
-<section class="hero container">
+<!-- Hero: a full-width slideshow with the headline on top -->
+<section class="hero">
 
-    <div class="hero__text">
-        <p class="text-eyebrow mb-4">Find your signature</p>
-        <h1 class="hero__title">Walk in.<br><em>Own</em> the room.</h1>
-        <p class="hero__lead">Signature fragrances for people who are remembered.</p>
-
-        <div class="d-flex flex-wrap gap-3">
-            <a class="btn btn-primary btn-magnetic" href="{% url 'perfumes:all_products' %}">Shop the collection</a>
-            {% if top_perfumes %}
-            <a class="btn btn-outline-primary" href="#top-perfumes">{% if has_sales %}Bestsellers{% else %}New arrivals{% endif %}</a>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Slideshow. slideshow.js changes the picture every few seconds. -->
     {% if slides %}
-    <div class="carousel slide carousel-fade hero__slides" id="hero-slides" data-bs-interval="false"
+    <div class="carousel slide carousel-fade hero__slides" id="hero-slides" data-bs-ride="carousel"
+        data-bs-interval="3000" data-bs-pause="false"
         role="region" aria-roledescription="carousel" aria-label="Featured perfumes">
 
-        <div class="carousel-inner" aria-live="polite">
-            {% for perfume in slides %}
+        <div class="carousel-inner">
+            {% for slide in slides %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}" role="group"
                 aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}">
-                <a class="hero__slide" href="{{ perfume.get_absolute_url }}">
-                    <img src="{{ perfume.image.url }}" alt="">
-                    <span class="hero__caption">
-                        <span class="text-label">{{ perfume.brand.name }}</span>
-                        <span class="hero__name">{{ perfume.name }}</span>
-                    </span>
-                </a>
+                <div class="hero__panels">
+                    {% for perfume in slide %}
+                    <a class="hero__panel" href="{{ perfume.get_absolute_url }}">
+                        <img src="{{ perfume.image.url }}" alt="{{ perfume.brand.name }} {{ perfume.name }}">
+                    </a>
+                    {% endfor %}
+                </div>
             </div>
             {% endfor %}
         </div>
 
         {% if slides|length > 1 %}
         <button type="button" class="hero__arrow hero__arrow--left" data-bs-target="#hero-slides"
-            data-bs-slide="prev" aria-label="Previous perfume">
+            data-bs-slide="prev" aria-label="Previous perfumes">
             <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
         </button>
         <button type="button" class="hero__arrow hero__arrow--right" data-bs-target="#hero-slides"
-            data-bs-slide="next" aria-label="Next perfume">
+            data-bs-slide="next" aria-label="Next perfumes">
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </button>
 
-        <!-- One line per picture, and the pause button -->
-        <div class="hero__controls">
-            <div class="carousel-indicators hero__lines">
-                {% for perfume in slides %}
-                <button type="button" data-bs-target="#hero-slides" data-bs-slide-to="{{ forloop.counter0 }}"
-                    aria-label="Show perfume {{ forloop.counter }}"
-                    {% if forloop.first %}class="active" aria-current="true"{% endif %}></button>
-                {% endfor %}
-            </div>
-            <button type="button" class="hero__pause" id="slideshow-pause" hidden>
-                <i aria-hidden="true"></i>
-            </button>
+        <div class="carousel-indicators hero__dots">
+            {% for slide in slides %}
+            <button type="button" data-bs-target="#hero-slides" data-bs-slide-to="{{ forloop.counter0 }}"
+                aria-label="Show slide {{ forloop.counter }}"
+                {% if forloop.first %}class="active" aria-current="true"{% endif %}></button>
+            {% endfor %}
         </div>
         {% endif %}
 
     </div>
     {% endif %}
+
+    <div class="hero__text">
+        <h1 class="hero__title">Walk in. <em>Own</em> the room.</h1>
+
+        <div class="hero__buttons">
+            <a class="btn btn-primary btn-magnetic" href="{% url 'perfumes:all_products' %}">Shop the collection</a>
+            {% if top_perfumes %}
+            <a class="btn btn-outline-primary" href="#top-perfumes">{% if has_sales %}Bestsellers{% else %}New arrivals{% endif %}</a>
+            {% endif %}
+        </div>
+    </div>
 
 </section>
 
@@ -149,7 +140,5 @@
         <p class="text-muted mb-0">Card payments through Stripe</p>
     </div>
 </section>
-
-<script src="{% static 'js/slideshow.js' %}" defer></script>
 
 {% endblock %}

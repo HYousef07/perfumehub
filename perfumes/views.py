@@ -114,21 +114,31 @@ def render_catalogue(request, perfumes, category=None):
     })
 
 
-def get_slides(limit=5):
-    """The most expensive perfume from each brand, for the homepage slideshow."""
-    slides = {}
+def get_slides(slides=3, per_slide=3):
+    """Groups of perfumes for the homepage slideshow, one from each brand."""
+    perfumes = {}
 
     for perfume in (
         Perfume.objects.select_related('brand')
         .exclude(image='')
         .order_by('-price', 'id')
     ):
-        slides.setdefault(perfume.brand_id, perfume)
+        perfumes.setdefault(perfume.brand_id, perfume)
 
-        if len(slides) == limit:
+        if len(perfumes) == slides * per_slide:
             break
 
-    return list(slides.values())
+    perfumes = list(perfumes.values())
+    groups = [
+        perfumes[start:start + per_slide]
+        for start in range(0, len(perfumes), per_slide)
+    ]
+
+    # Leave out a half-empty last slide, unless it is the only one
+    if len(groups) > 1 and len(groups[-1]) < per_slide:
+        groups.pop()
+
+    return groups
 
 
 def home(request):
