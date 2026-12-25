@@ -1,0 +1,147 @@
+/* ==========================================================================
+   Scently: micro-interactions (KAN-85)
+   Load after scently.css. Works together with static/js/motion.js.
+   Everything that moves is inside the reduced motion check at the bottom.
+   ========================================================================== */
+
+.cart-badge[hidden] { display: none; }
+
+/* Button to progress: a bar along the bottom of Add to Cart */
+.btn-progress {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-progress::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--onyx);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.btn-progress.is-loading::after { transform: scaleX(.8); }
+
+.btn-progress.is-done::after { transform: scaleX(1); }
+
+/* Hold to confirm: the button fills while it is held */
+.btn-hold {
+    position: relative;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.btn-hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--danger);
+    opacity: .3;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.btn-hold.is-holding::before { transform: scaleX(1); }
+
+/* Glide: a gold line under the menu links */
+.site-nav__left .site-nav__link { position: relative; }
+
+.site-nav__left .site-nav__link::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    left: 0;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: right;
+}
+
+.site-nav__left .site-nav__link:hover::before,
+.site-nav__left .site-nav__link:focus-visible::before,
+.site-nav__left .site-nav__link[aria-expanded="true"]::before {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* Tap build */
+    .btn:active:not(:disabled),
+    .quantity-button:active,
+    .nav-icon:active { transform: scale(.97); }
+
+    .site-nav__link::before { transition: transform var(--dur-base) var(--ease-out); }
+
+    .btn-progress::after { transition: transform var(--dur-slow) var(--ease-out); }
+
+    .btn-hold.is-holding::before { transition: transform 1s linear; }
+
+    /* Skeleton handoff: a shimmer until the picture has loaded */
+    .product-media.is-loading {
+        background: linear-gradient(100deg, var(--obsidian) 40%, var(--hairline) 50%, var(--obsidian) 60%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+    }
+
+    .product-media img { transition: opacity var(--dur-slow) var(--ease-out); }
+
+    .product-media.is-loading img { opacity: 0; }
+
+    /* Origin-aware menu: opens out of the button that was pressed */
+    .site-header .dropdown-menu.show {
+        animation: menu-open var(--dur-fast) var(--ease-out);
+        transform-origin: var(--menu-origin, top left);
+    }
+
+    /* Search expand */
+    #nav-search .form-control { animation: search-open var(--dur-slow) var(--ease-out); }
+
+    /* Toggle squash */
+    .form-check-input:active,
+    .filter-section input[type="checkbox"]:active { transform: scale(1.15, .85); }
+
+    .form-check-input,
+    .filter-section input[type="checkbox"] { transition: transform var(--dur-fast) var(--ease-out); }
+
+    /* Cart number pops when it changes */
+    .cart-badge.is-changed { animation: badge-pop var(--dur-slow) var(--ease-out); }
+
+    /* Magnetic button and picture tilt: motion.js sets the numbers */
+    .btn-magnetic { translate: var(--pull-x, 0) var(--pull-y, 0); }
+
+    .btn-magnetic:not(.is-pulled) {
+        transition: translate var(--dur-base) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    [data-tilt] {
+        transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        transition: transform var(--dur-base) var(--ease-out);
+    }
+}
+
+@keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+@keyframes menu-open {
+    from {
+        opacity: 0;
+        scale: .94;
+    }
+}
+
+@keyframes search-open {
+    from { clip-path: inset(0 0 0 100%); }
+    to { clip-path: inset(0); }
+}
+
+@keyframes badge-pop {
+    40% { transform: scale(1.35); }
+}

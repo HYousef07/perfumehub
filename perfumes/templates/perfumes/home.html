@@ -13,7 +13,7 @@
         <p class="hero__lead">Signature fragrances for people who are remembered.</p>
 
         <div class="d-flex flex-wrap gap-3">
-            <a class="btn btn-primary" href="{% url 'perfumes:all_products' %}">Shop the collection</a>
+            <a class="btn btn-primary btn-magnetic" href="{% url 'perfumes:all_products' %}">Shop the collection</a>
             {% if top_perfumes %}
             <a class="btn btn-outline-primary" href="#top-perfumes">{% if has_sales %}Bestsellers{% else %}New arrivals{% endif %}</a>
             {% endif %}

@@ -74,12 +74,11 @@
                 </ul>
             </div>
 
-            <a class="nav-icon" href="{% url 'cart:cart_detail' %}"
+            <a class="nav-icon" id="cart-link" href="{% url 'cart:cart_detail' %}"
                 aria-label="Cart, {{ cart_item_count }} item{{ cart_item_count|pluralize }}">
                 <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
-                {% if cart_item_count %}
-                <span class="cart-badge" aria-hidden="true">{{ cart_item_count }}</span>
-                {% endif %}
+                <span class="cart-badge" aria-hidden="true"
+                    {% if not cart_item_count %}hidden{% endif %}>{{ cart_item_count }}</span>
             </a>
         </div>
 
