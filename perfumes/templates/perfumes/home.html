@@ -20,10 +20,38 @@
         </div>
     </div>
 
-    {% if featured %}
-    <a class="hero__media" href="{{ featured.get_absolute_url }}">
-        <img src="{{ featured.image.url }}" alt="{{ featured.brand.name }} {{ featured.name }}">
-    </a>
+    <!-- Slideshow. It only moves when someone presses an arrow or swipes. -->
+    {% if slides %}
+    <div class="carousel slide hero__slides" id="hero-slides" data-bs-interval="false"
+        role="region" aria-roledescription="carousel" aria-label="Featured perfumes">
+
+        <div class="carousel-inner" aria-live="polite">
+            {% for perfume in slides %}
+            <div class="carousel-item {% if forloop.first %}active{% endif %}" role="group"
+                aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ slides|length }}">
+                <a class="hero__slide" href="{{ perfume.get_absolute_url }}">
+                    <img src="{{ perfume.image.url }}" alt="">
+                    <span class="hero__caption">
+                        <span class="text-label">{{ perfume.brand.name }}</span>
+                        <span class="hero__name">{{ perfume.name }}</span>
+                    </span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if slides|length > 1 %}
+        <button type="button" class="hero__arrow hero__arrow--left" data-bs-target="#hero-slides"
+            data-bs-slide="prev" aria-label="Previous perfume">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="hero__arrow hero__arrow--right" data-bs-target="#hero-slides"
+            data-bs-slide="next" aria-label="Next perfume">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        {% endif %}
+
+    </div>
     {% endif %}
 
 </section>
