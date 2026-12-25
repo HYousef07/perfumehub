@@ -460,39 +460,12 @@ input[type="range"] {
     background-color: var(--gold) !important;
 }
 
-/* 7. Filter drawer (moved from perfumes/category.html) --------------------- */
-.filter-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity var(--dur-slow) ease, visibility var(--dur-slow) ease;
-}
-
-.filter-sidebar {
-    position: fixed;
-    top: 0;
-    right: 0;
-    width: 400px;
-    max-width: 90%;
-    height: 100%;
-    background: var(--obsidian);
-    border-left: 1px solid var(--hairline);
-    padding: var(--space-5);
-    overflow-y: auto;
-    transform: translateX(100%);
-    transition: transform var(--dur-slow) var(--ease-out);
-}
-
-.filter-overlay.open {
-    opacity: 1;
-    visibility: visible;
-}
-
-.filter-overlay.open .filter-sidebar {
-    transform: translateX(0);
+/* 7. Catalogue: filter drawer and product cards ---------------------------- */
+.filter-drawer {
+    --bs-offcanvas-bg: var(--obsidian);
+    --bs-offcanvas-width: 400px;
+    --bs-offcanvas-border-color: var(--hairline);
+    max-width: 100%;
 }
 
 .filter-section {
@@ -500,34 +473,60 @@ input[type="range"] {
     border-bottom: 1px solid var(--hairline);
 }
 
+.filter-section:first-child {
+    padding-top: 0;
+}
+
 .filter-section label {
     display: block;
     margin: var(--space-2) 0;
 }
 
-.filter-sidebar input[type="range"],
-.filter-sidebar input[type="number"] {
+.filter-section input[type="range"] {
     width: 100%;
 }
 
 .filter-actions {
-    position: sticky;
-    bottom: calc(var(--space-5) * -1);
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-top: 1px solid var(--hairline);
+}
+
+.product-card {
+    position: relative;
+    height: 100%;
     background: var(--obsidian);
-    padding: 15px 0;
+    transition: transform var(--dur-base) var(--ease-out);
 }
 
-.filter-actions button,
-.filter-actions a {
-    width: 100%;
-    margin-bottom: var(--space-2);
+.product-card:hover {
+    transform: translateY(-6px);
 }
 
-@media (max-width: 480px) {
-    .filter-sidebar {
-        width: 100%;
-        max-width: 100%;
-    }
+.product-card__body {
+    padding: var(--space-4);
+}
+
+.product-card__name {
+    font-size: var(--text-lg);
+}
+
+.product-card__name a {
+    color: var(--ivory);
+}
+
+.product-card:hover .product-card__name a {
+    color: var(--gold-light);
+}
+
+.product-card .price-row {
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+}
+
+.product-card .price {
+    font-size: var(--text-lg);
 }
 
 /* 8. Utilities ------------------------------------------------------------- */

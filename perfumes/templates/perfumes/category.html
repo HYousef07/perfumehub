@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% load static %}
 
@@ -7,292 +6,405 @@ Browse our collection of perfumes and find your perfect fragrance.
 {% endblock %}
 
 {% block title %}
-    {% if category %}
-        {{ category.name }} - Scently
-    {% else %}
-        Perfume Catalogue - Scently
-    {% endif %}
+
+{% if category %}
+
+{{ category.name }} - Scently
+
+{% else %}
+
+Perfume Catalogue - Scently
+
+{% endif %}
 {% endblock %}
 
 {% block content %}
 
 
 <form method="get" action="">
+
     <div class="container my-3">
+
         <div class="row g-2">
+
             <div class="col">
-                <input
-                    type="search"
-                    name="q"
-                    class="form-control"
-                    placeholder="Search perfumes by name or description..."
-                    value="{{ search_query }}"
-                >
+
+                <input type="search" name="q" class="form-control" aria-label="Search perfumes"
+                    placeholder="Search perfumes by name or description..." value="{{ search_query }}">
+
             </div>
+
 
             <div class="col-auto">
-                <button
-                    type="button"
-                    class="btn btn-dark"
-                    onclick="document.getElementById('filter-panel').classList.add('open')"
-                >
-                    ☰ All Filters
+
+                <button type="button" class="btn btn-dark" data-bs-toggle="offcanvas" data-bs-target="#filters"
+                    aria-controls="filters">
+
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters
+
                 </button>
+
             </div>
+
         </div>
+
     </div>
 
-    <div class="filter-overlay" id="filter-panel">
-        <div class="filter-sidebar">
-            <div class="d-flex justify-content-between align-items-center">
-                <h3>All Filters</h3>
 
-                <button
-                    type="button"
-                    class="btn-close"
-                    aria-label="Close filters"
-                    onclick="document.getElementById('filter-panel').classList.remove('open')"
-                ></button>
-            </div>
+    <!-- Filter drawer -->
+
+    <div class="offcanvas offcanvas-end filter-drawer" id="filters" tabindex="-1" aria-labelledby="filters-title">
+
+        <div class="offcanvas-header">
+
+            <h2 class="offcanvas-title" id="filters-title">Filters</h2>
+
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close filters"></button>
+
+        </div>
+
+
+        <div class="offcanvas-body">
 
             <div class="filter-section">
-                <h5>Price Range (€)</h5>
+
+                <h3 class="h5">Price Range (€)</h3>
+
 
                 <div class="d-flex gap-2">
-                    <div class="flex-fill">
-                        <label for="min-price">Minimum price</label>
-                        <input
-                            id="min-price"
-                            name="min_price"
-                            type="number"
-                            class="form-control"
-                            min="0"
-                            max="500"
-                            step="1"
-                            value="{{ min_price }}"
-                        >
-                    </div>
 
                     <div class="flex-fill">
-                        <label for="max-price">Maximum price</label>
-                        <input
-                            id="max-price"
-                            name="max_price"
-                            type="number"
-                            class="form-control"
-                            min="0"
-                            max="500"
-                            step="1"
-                            value="{{ max_price }}"
-                        >
+
+                        <label for="min-price">Minimum price</label>
+
+                        <input id="min-price" name="min_price" type="number" class="form-control" min="0" max="500"
+                            step="1" value="{{ min_price }}">
+
                     </div>
+
+
+                    <div class="flex-fill">
+
+                        <label for="max-price">Maximum price</label>
+
+                        <input id="max-price" name="max_price" type="number" class="form-control" min="0" max="500"
+                            step="1" value="{{ max_price }}">
+
+                    </div>
+
                 </div>
 
+
                 <label for="min-slider">Minimum price slider</label>
-                <input
-                    id="min-slider"
-                    type="range"
-                    min="0"
-                    max="500"
-                    step="1"
-                    value="{{ min_price|default:'0' }}"
-                >
+
+                <input id="min-slider" type="range" min="0" max="500" step="1" value="{{ min_price|default:'0' }}">
+
 
                 <label for="max-slider">Maximum price slider</label>
-                <input
-                    id="max-slider"
-                    type="range"
-                    min="0"
-                    max="500"
-                    step="1"
-                    value="{{ max_price|default:'500' }}"
-                >
+
+                <input id="max-slider" type="range" min="0" max="500" step="1" value="{{ max_price|default:'500' }}">
+
             </div>
 
+
             <div class="filter-section">
-                <h5>Brands</h5>
+
+                <h3 class="h5">Brands</h3>
+
 
                 {% for brand in brands %}
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="brand"
-                            value="{{ brand.id }}"
-                            {% if brand.id in selected_brands %}checked{% endif %}
-                        >
-                        {{ brand.name }}
-                    </label>
+
+                <label>
+
+                    <input type="checkbox" name="brand" value="{{ brand.id }}" {% if brand.id in selected_brands%}checked{% endif %}>
+
+                    {{ brand.name }}
+
+                </label>
+
                 {% empty %}
-                    <p>No brands available.</p>
+
+                <p>No brands available.</p>
+
                 {% endfor %}
+
             </div>
+
 
             <div class="filter-section">
-                <h5>Categories</h5>
+
+                <h3 class="h5">Categories</h3>
+
 
                 {% for cat in categories %}
-                    <label>
-                        <input
-                            type="checkbox"
-                            name="category"
-                            value="{{ cat.id }}"
-                            {% if cat.id in selected_categories %}checked{% endif %}
-                        >
-                        {{ cat.name }}
-                    </label>
+
+                <label>
+
+                    <input type="checkbox" name="category" value="{{ cat.id }}" {% if cat.id in selected_categories%}checked{% endif %}>
+
+                    {{ cat.name }}
+
+                </label>
+
                 {% empty %}
-                    <p>No categories available.</p>
+
+                <p>No categories available.</p>
+
                 {% endfor %}
+
             </div>
 
-            <div class="filter-actions">
-                <button type="submit" class="btn btn-dark">
-                    Apply Filters
-                </button>
 
-                <a
-                    class="btn btn-outline-secondary"
-                    href="{% if category %}{% url 'perfumes:products_by_category' category.id %}{% else %}{% url 'perfumes:all_products' %}{% endif %}"
-                >
-                    Clear All
-                </a>
-            </div>
         </div>
+
+
+        <div class="filter-actions">
+
+            <button type="submit" class="btn btn-dark">
+
+                Apply Filters
+
+            </button>
+
+
+            <a class="btn btn-outline-secondary"
+                href="{% if category %}{% url 'perfumes:products_by_category' category.id %}{% else %}{% url 'perfumes:all_products' %}{% endif %}">
+
+                Clear All
+
+            </a>
+
+        </div>
+
     </div>
 </form>
 
 <script>
+
     const minPrice = document.getElementById('min-price');
+
     const maxPrice = document.getElementById('max-price');
+
     const minSlider = document.getElementById('min-slider');
+
     const maxSlider = document.getElementById('max-slider');
-    const filterPanel = document.getElementById('filter-panel');
+
 
     minSlider.addEventListener('input', function () {
+
         minPrice.value = this.value;
 
+
         if (Number(minPrice.value) > Number(maxPrice.value)) {
+
             maxPrice.value = this.value;
+
             maxSlider.value = this.value;
+
         }
+
     });
+
 
     maxSlider.addEventListener('input', function () {
+
         maxPrice.value = this.value;
 
+
         if (Number(maxPrice.value) < Number(minPrice.value)) {
+
             minPrice.value = this.value;
+
             minSlider.value = this.value;
+
         }
+
     });
+
 
     minPrice.addEventListener('input', function () {
+
         minSlider.value = this.value;
+
     });
+
 
     maxPrice.addEventListener('input', function () {
-        maxSlider.value = this.value;
-    });
 
-    filterPanel.addEventListener('click', function (event) {
-        if (event.target === filterPanel) {
-            filterPanel.classList.remove('open');
-        }
+        maxSlider.value = this.value;
+
     });
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-            filterPanel.classList.remove('open');
+            bootstrap.Offcanvas.getInstance('#filters')?.hide();
         }
     });
+
 </script>
 
-<div class="container">
-    <div class="text-center">
-        <br>
+<div class="container py-4">
 
-        {% if category %}
-            <h1 class="text-center my_title">{{ category.name }}</h1>
-        {% else %}
-            <h1 class="text-center my_title">All Perfumes</h1>
-        {% endif %}
 
-        <br>
+    <div class="text-center mb-4">
+
+        <h1>{% if category %}{{ category.name }}{% else %}All Perfumes{% endif %}</h1>
+
+        <p class="text-muted mb-0">{{ page_obj.paginator.count }} found</p>
+
     </div>
 
-    <div class="row mx-auto">
-        {% for perfume in perfumes %}
-            <div class="my_bottom_margin col-9 col-sm-12 col-md-6 col-lg-4">
-                <div class="card text-center">
-                    {% if perfume.image %}
-                        <a href="{{ perfume.get_absolute_url }}">
-                            <img
-                                class="card-img-top my_image"
-                                src="{{ perfume.image_thumbnail.url }}"
-                                alt="{{ perfume.name }}"
-                            >
-                        </a>
-                    {% endif %}
 
-                    <div class="card-body">
-                        <p class="text-uppercase">{{ perfume.brand.name }}</p>
+    <!-- Active filters -->
 
-                        <h4>{{ perfume.name }}</h4>
+    {% if active_filters %}
 
-                        {% if perfume.rrp and perfume.rrp > perfume.price %}
-                            <p><del>Was €{{ perfume.rrp }}</del></p>
-                        {% endif %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
 
-                        <h4>Now €{{ perfume.price }}</h4>
+        {% for filter in active_filters %}
 
-                        <p>{{ perfume.size_ml }}ml</p>
-                    </div>
-                </div>
-            </div>
-        {% empty %}
-            <div class="col-12 text-center">
-                {% if search_query %}
-                    <p>No perfumes found matching "{{ search_query }}".</p>
-                {% else %}
-                    <p>No perfumes match your selected filters.</p>
-                {% endif %}
-            </div>
+        <a class="pill" href="{{ filter.url }}">
+
+            <span class="visually-hidden">Remove filter: </span>{{ filter.label }}
+
+            <i class="fa-solid fa-xmark ms-1" aria-hidden="true"></i>
+
+        </a>
+
         {% endfor %}
+
     </div>
 
-    {% if page_obj.paginator.num_pages > 1 %}
-        <div class="text-center my-4">
-            {% if page_obj.has_previous %}
-                <a
-                    class="btn btn-outline-secondary btn-sm"
-                    href="?q={{ search_query|urlencode }}{% for brand_id in selected_brands %}&amp;brand={{ brand_id }}{% endfor %}{% for category_id in selected_categories %}&amp;category={{ category_id }}{% endfor %}&amp;min_price={{ min_price|urlencode }}&amp;max_price={{ max_price|urlencode }}&amp;page={{ page_obj.previous_page_number }}"
-                >
-                    Previous
-                </a>
-            {% endif %}
-
-            {% for page_number in page_obj.paginator.page_range %}
-                <a
-                    class="btn btn-sm {% if page_obj.number == page_number %}btn-primary{% else %}btn-outline-secondary{% endif %}"
-                    href="?q={{ search_query|urlencode }}{% for brand_id in selected_brands %}&amp;brand={{ brand_id }}{% endfor %}{% for category_id in selected_categories %}&amp;category={{ category_id }}{% endfor %}&amp;min_price={{ min_price|urlencode }}&amp;max_price={{ max_price|urlencode }}&amp;page={{ page_number }}"
-                >
-                    {{ page_number }}
-                </a>
-            {% endfor %}
-
-            {% if page_obj.has_next %}
-                <a
-                    class="btn btn-outline-secondary btn-sm"
-                    href="?q={{ search_query|urlencode }}{% for brand_id in selected_brands %}&amp;brand={{ brand_id }}{% endfor %}{% for category_id in selected_categories %}&amp;category={{ category_id }}{% endfor %}&amp;min_price={{ min_price|urlencode }}&amp;max_price={{ max_price|urlencode }}&amp;page={{ page_obj.next_page_number }}"
-                >
-                    Next
-                </a>
-            {% endif %}
-        </div>
     {% endif %}
 
-    <br>
-    <br>
+
+    <!-- Product cards -->
+
+    <div class="row g-3 g-md-4">
+
+        {% for perfume in perfumes %}
+
+        <div class="col-6 col-md-4 col-xl-3">
+
+            <article class="product-card">
+
+
+                <div class="product-media">
+
+                    {% if perfume.image %}
+
+                    <img src="{{ perfume.image.url }}" alt="" loading="lazy">
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="product-card__body">
+
+                    <p class="text-label mb-1">{{ perfume.brand.name }}</p>
+
+
+                    <h2 class="product-card__name">
+
+                        <a class="stretched-link" href="{{ perfume.get_absolute_url }}">{{ perfume.name }}</a>
+
+                    </h2>
+
+
+                    <p class="price-row">
+
+                        <span class="price">€{{ perfume.price }}</span>
+
+                        {% if perfume.rrp and perfume.rrp > perfume.price %}
+
+                        <del><span class="visually-hidden">Was </span>€{{ perfume.rrp }}</del>
+
+                        <span class="sale-tag">Sale</span>
+
+                        {% endif %}
+
+                    </p>
+
+
+                    <p class="small text-muted mb-0">{{ perfume.size_ml }}ml</p>
+
+                </div>
+
+
+            </article>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center py-5">
+
+            {% if search_query %}
+
+            <p>No perfumes found matching "{{ search_query }}".</p>
+
+            {% else %}
+
+            <p>No perfumes match your selected filters.</p>
+
+            {% endif %}
+
+            <a class="btn btn-outline-primary"
+                href="{% if category %}{% url 'perfumes:products_by_category' category.id %}{% else %}{% url 'perfumes:all_products' %}{% endif %}">
+
+                Clear filters
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Pages -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <nav class="d-flex flex-wrap justify-content-center gap-2 mt-5" aria-label="Pages">
+
+        {% if page_obj.has_previous %}
+
+        <a class="btn btn-outline-secondary btn-sm"
+            href="?{{ page_query }}page={{ page_obj.previous_page_number }}">Previous</a>
+
+        {% endif %}
+
+
+        {% for page_number in page_obj.paginator.page_range %}
+
+        {% if page_number == page_obj.number %}
+
+        <a class="btn btn-primary btn-sm" href="?{{ page_query }}page={{ page_number }}"
+            aria-current="page">{{page_number }}</a>
+
+        {% else %}
+
+        <a class="btn btn-outline-secondary btn-sm" href="?{{ page_query }}page={{ page_number }}">{{ page_number }}</a>
+
+        {% endif %}
+
+        {% endfor %}
+
+
+        {% if page_obj.has_next %}
+
+        <a class="btn btn-outline-secondary btn-sm"
+            href="?{{ page_query }}page={{ page_obj.next_page_number }}">Next</a>
+
+        {% endif %}
+
+    </nav>
+
+    {% endif %}
+
 </div>
 
 {% endblock %}
