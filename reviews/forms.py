@@ -1,24 +1,20 @@
 
 from django import forms
+
+from scently_django.forms import StyledFormMixin
+
 from .models import Review
 
 
-class ReviewForm(forms.ModelForm):
+class ReviewForm(StyledFormMixin, forms.ModelForm):
 
     class Meta:
         model = Review
         fields = ['rating', 'comment']
 
         widgets = {
-            'rating': forms.Select(
-                attrs={
-                    'class': 'form-select',
-                }
-            ),
-
             'comment': forms.Textarea(
                 attrs={
-                    'class': 'form-control',
                     'placeholder': 'Write your review...',
                     'rows': 4,
                 }
