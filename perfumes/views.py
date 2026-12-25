@@ -9,6 +9,37 @@ from django.views.generic import DetailView
 from .models import Brand, Category, Perfume
 
 
+def get_active_filters(request, brand_ids, category_ids, minimum, maximum):
+    """Build the filter chips. Each link keeps every filter except its own."""
+    params = request.GET.copy()
+    params.pop('page', None)
+    filters = []
+
+    def add_filter(label, name, value):
+        remaining = params.copy()
+        remaining.setlist(name, [
+            item for item in params.getlist(name) if item != str(value)
+        ])
+        filters.append({'label': label, 'url': f'?{remaining.urlencode()}'})
+
+    for brand in Brand.objects.filter(id__in=brand_ids):
+        add_filter(brand.name, 'brand', brand.id)
+
+    for category in Category.objects.filter(id__in=category_ids):
+        add_filter(category.name, 'category', category.id)
+
+    if minimum > 0 or maximum < 500:
+        remaining = params.copy()
+        remaining.pop('min_price', None)
+        remaining.pop('max_price', None)
+        filters.append({
+            'label': f'€{minimum} to €{maximum}',
+            'url': f'?{remaining.urlencode()}',
+        })
+
+    return filters
+
+
 def render_catalogue(request, perfumes, category=None):
     query = request.GET.get('q', '').strip()
     brands = [
@@ -57,8 +88,12 @@ def render_catalogue(request, perfumes, category=None):
         price__lte=maximum
     )
 
-    paginator = Paginator(perfumes.distinct().order_by('id'), 6)
+    paginator = Paginator(perfumes.distinct().order_by('id'), 12)
     page_obj = paginator.get_page(request.GET.get('page'))
+
+    page_params = request.GET.copy()
+    page_params.pop('page', None)
+    page_query = f'{page_params.urlencode()}&' if page_params else ''
 
     return render(request, 'perfumes/category.html', {
         'perfumes': page_obj,
@@ -71,6 +106,10 @@ def render_catalogue(request, perfumes, category=None):
         'selected_categories': categories_selected,
         'min_price': min_price,
         'max_price': max_price,
+        'page_query': page_query,
+        'active_filters': get_active_filters(
+            request, brands, categories_selected, minimum, maximum
+        ),
     })
 
 
