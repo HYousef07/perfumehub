@@ -7,9 +7,10 @@ A full-stack perfume e-commerce site built with Django: browse and search fragra
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![Stripe](https://img.shields.io/badge/Stripe-635BFF?logo=stripe&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Status](https://img.shields.io/badge/status-in%20progress-yellow)
+![Tests](https://img.shields.io/badge/tests-205%20passing-brightgreen)
+![Status](https://img.shields.io/badge/status-complete-brightgreen)
 
-> Built by a team of two, Sep 2026 – present. Planned on a Jira Kanban board, with every feature on its own branch and merged through a pull request.
+> Built by a team of two, Sep – Dec 2026. Planned on a Jira Kanban board, with every feature on its own branch and merged through a pull request.
 
 <!-- Add screenshots here: product list, product page, cart, checkout -->
 
@@ -21,16 +22,21 @@ A full-stack perfume e-commerce site built with Django: browse and search fragra
 - 🔎 **Browse and search:** product list, filter by category, search by keyword
 - 🏷️ **Product pages:** brand, categories, size, launch year, price vs RRP, image
 - ⭐ **Reviews:** logged-in users can rate a perfume, and edit or delete their review (one per user per perfume)
-- 🛒 **Cart:** add, update and remove items, with the cart shown on every page
+- ❤️ **Wishlist:** save perfumes to a personal wishlist and toggle them from any product
+- 🛒 **Cart:** add, update and remove items, with the cart shown on every page and kept when you log in
+- 🎟️ **Vouchers:** percentage discount codes with start and end dates, applied at checkout
+- 🚚 **Delivery:** €4.99 delivery, free over €50, with a progress bar showing how close you are
 - 💳 **Checkout:** billing and shipping details, Stripe payment (test mode), and success and failure handling
 - 📦 **Orders:** each order gets a unique order number, payment status and confirmation page, plus an order history page
+- 📧 **Emails:** an order confirmation email is sent after payment
+- 👥 **Groups & permissions:** Customer and Manager roles, set up with `python manage.py setup_permissions`
 - 🛠️ **Admin:** manage perfumes, brands, categories, orders and reviews
 
 ## 🗂️ How we worked
 
 We ran the project like a small Agile team:
 
-- **Jira Kanban board:** the project is split into **14 epics and 52 tasks**. 38 tasks and 9 epics are done so far
+- **Jira Kanban board:** the project is split into **14 epics and 52 tasks**
 - **Split ownership:** each epic has one owner. Hady owned **User Authentication & Profiles, Shopping Cart, Checkout & Stripe Payments and Perfume Reviews**. Ahmed owned **Project Setup, Perfume Catalogue, Search, Orders and Order History**
 - **One branch per ticket:** every branch is named after its Jira ticket, e.g. `KAN-28-handle-successful-and-failed-payments`
 - **Pull requests for everything:** each feature was merged into `main` through a PR, so every change was reviewed before it landed
@@ -46,6 +52,8 @@ We ran the project like a small Agile team:
 | `cart` | Session cart and the cart shown in the navbar |
 | `orders` | Checkout, Stripe sessions, order records |
 | `reviews` | Ratings and comments |
+| `wishlist` | Saved perfumes per user |
+| `vouchers` | Discount codes |
 
 ## ▶️ Run it locally
 
@@ -85,15 +93,21 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000. Add some perfumes through `/admin`, then pay with Stripe's test card `4242 4242 4242 4242`.
 
-## 🗺️ Roadmap
+## 🧪 Tests
 
-Still to do on the Jira board:
+205 automated tests cover accounts, the cart, delivery fees, checkout, vouchers, wishlist and reviews. Run them with:
 
-- [ ] Vouchers & discounts
-- [ ] Groups & permissions
-- [ ] Email notifications
-- [ ] Automated tests
-- [ ] Deploy it online
+```bash
+python manage.py test
+```
+
+## 🗺️ Next steps
+
+- [x] Vouchers & discounts
+- [x] Groups & permissions
+- [x] Email notifications
+- [x] Automated tests
+- [ ] Deploy it online (settings are ready for PythonAnywhere)
 
 ## 👥 Team
 
