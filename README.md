@@ -2,6 +2,8 @@
 
 A full-stack perfume e-commerce site built with Django: browse and search fragrances, leave reviews, fill a cart and check out with Stripe.
 
+🌐 **Live site: [scently.pythonanywhere.com](https://scently.pythonanywhere.com/)**
+
 ![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
@@ -107,7 +109,7 @@ python manage.py test
 - [x] Groups & permissions
 - [x] Email notifications
 - [x] Automated tests
-- [ ] Deploy it online (settings are ready for PythonAnywhere)
+- [x] Deployed on PythonAnywhere: https://scently.pythonanywhere.com/
 
 ## 👥 Team
 
